@@ -44,6 +44,28 @@ final class EngineTests: XCTestCase {
         XCTAssertNil(WindowsBaker.splitPartCount(fromInfo: "Image Count: 11"))
     }
 
+    func testSwmBytesCountsOnlySplitParts() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try Data(count: 100).write(to: dir.appendingPathComponent("install.swm"))
+        try Data(count: 50).write(to: dir.appendingPathComponent("install2.swm"))
+        try Data(count: 999).write(to: dir.appendingPathComponent("boot.wim"))
+        XCTAssertEqual(WindowsBaker.swmBytes(in: dir), 150)
+    }
+
+    @MainActor
+    func testJobReportsSpeedAndETA() async throws {
+        let job = BakeJob(driveName: "d", imageName: "i", steps: [("split", "Split")])
+        job.start("split")
+        job.progress(done: 0, total: 1000)
+        try await Task.sleep(nanoseconds: 600_000_000)
+        job.progress(done: 300, total: 1000)
+        XCTAssertGreaterThan(job.bytesPerSecond, 0)
+        XCTAssertNotNil(job.secondsRemaining)
+        XCTAssertEqual(job.fraction ?? 0, 0.3, accuracy: 0.001)
+    }
+
     func testFATLabel() {
         XCTAssertEqual(FAT32.sanitizeLabel("ccc oma_x64fre_en-us"), "CCCOMA_X64F")
         XCTAssertEqual(FAT32.sanitizeLabel("é!"), "")
