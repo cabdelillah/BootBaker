@@ -39,6 +39,8 @@ struct SourceImage: Equatable {
     let fileSize: Int64
     var kind: Kind
     var mountPoint: String?
+    /// True when BootBaker mounted the image itself and should unmount it later.
+    var ownsMount = false
 
     var name: String { url.lastPathComponent }
     var sizeText: String { ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .decimal) }

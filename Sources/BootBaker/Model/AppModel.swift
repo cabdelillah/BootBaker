@@ -64,7 +64,7 @@ final class AppModel {
             do {
                 let image = try await ImageInspector.inspect(url)
                 guard !Task.isCancelled else {
-                    if let mp = image.mountPoint { ImageInspector.detach(mp) }
+                    if image.ownsMount, let mp = image.mountPoint { ImageInspector.detach(mp) }
                     return
                 }
                 source = image
@@ -74,10 +74,8 @@ final class AppModel {
                 } else {
                     mode = .raw
                     // Raw mode reads the file directly; the inspection mount is not needed.
-                    if let mp = image.mountPoint {
-                        ImageInspector.detach(mp)
-                        source?.mountPoint = nil
-                    }
+                    if image.ownsMount, let mp = image.mountPoint { ImageInspector.detach(mp) }
+                    source?.mountPoint = nil
                 }
             } catch {
                 inspectError = error.localizedDescription
@@ -87,7 +85,7 @@ final class AppModel {
     }
 
     func detachImage() {
-        if let mp = source?.mountPoint {
+        if source?.ownsMount == true, let mp = source?.mountPoint {
             ImageInspector.detach(mp)
             source?.mountPoint = nil
         }

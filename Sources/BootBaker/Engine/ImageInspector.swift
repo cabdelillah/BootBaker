@@ -13,8 +13,16 @@ enum ImageInspector {
 
         var image = SourceImage(url: url, fileSize: size, kind: hybrid ? .rawBootable : .unknown)
 
-        // Try mounting: Windows ISOs (UDF) mount fine; raw .img files usually don't.
-        guard let mount = try? await attach(path, cancel: cancel) else { return image }
+        // Reuse an existing mount of this image, or mount it read-only. Raw .img files usually don't mount.
+        let mount: String
+        if let existing = existingMountPoint(for: path) {
+            mount = existing
+        } else if let attached = try? await attach(path, cancel: cancel) {
+            mount = attached
+            image.ownsMount = true
+        } else {
+            return image
+        }
         image.mountPoint = mount
 
         let fm = FileManager.default
@@ -64,6 +72,29 @@ enum ImageInspector {
         guard let h = FileHandle(forReadingAtPath: path) else { return [] }
         defer { try? h.close() }
         return [UInt8]((try? h.read(upToCount: 512)) ?? Data())
+    }
+
+    /// Where this image file is already mounted, if it is (e.g. opened earlier in Finder).
+    static func existingMountPoint(for path: String) -> String? {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+        p.arguments = ["info", "-plist"]
+        let out = Pipe()
+        p.standardOutput = out
+        p.standardError = FileHandle.nullDevice
+        guard (try? p.run()) != nil else { return nil }
+        let data = out.fileHandleForReading.readDataToEndOfFile()
+        p.waitUntilExit()
+        guard let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let images = plist["images"] as? [[String: Any]] else { return nil }
+        let target = URL(fileURLWithPath: path).resolvingSymlinksInPath().path
+        for img in images {
+            guard let ip = img["image-path"] as? String,
+                  URL(fileURLWithPath: ip).resolvingSymlinksInPath().path == target,
+                  let entities = img["system-entities"] as? [[String: Any]] else { continue }
+            if let mp = entities.compactMap({ $0["mount-point"] as? String }).first { return mp }
+        }
+        return nil
     }
 
     /// `hdiutil attach -readonly -nobrowse`, returning the mount point.

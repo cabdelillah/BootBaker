@@ -24,8 +24,6 @@ struct RawBaker {
         guard drive.size >= image.fileSize else {
             throw BakeError.failed("The drive is smaller than the image.")
         }
-        // An image mounted for inspection would keep the file busy; release it.
-        if let mp = image.mountPoint { ImageInspector.detach(mp) }
 
         await r.start("write")
         if !verify { await r.skip("verify", note: "Turned off") }
