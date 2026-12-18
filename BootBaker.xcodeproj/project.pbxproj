@@ -1,0 +1,764 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		033BE42B54781C1982D4DDAD /* SourceImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9749785DA993C711517ADDA /* SourceImage.swift */; };
+		0A1DF8DB06D223C13E5761C9 /* ImageCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD04D64569135F4ED00B06E3 /* ImageCard.swift */; };
+		0E94FD080D230B46DACF44E1 /* DiskUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3BC0E24C9FA96B54994BB8 /* DiskUtil.swift */; };
+		1F9482BC029B8D206BC94A5B /* DiskUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3BC0E24C9FA96B54994BB8 /* DiskUtil.swift */; };
+		3A5DF32BBDEB731D27AD8217 /* HelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DA9F8F614A59D686A695237 /* HelperProtocol.swift */; };
+		404405F38E4CE32273AD093F /* DriveManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ACA0A81A4CE5AB3C76C4CAF /* DriveManager.swift */; };
+		43114BAD8EE125822E79DAF2 /* Checksum.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12032B61DF38FA60B879E4AF /* Checksum.swift */; };
+		447B698498BFF5370DBE8557 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF260C881A17EC975F625D0B /* AppModel.swift */; };
+		52A653AF667A0D8A5F40FABD /* BootBakerHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 48E4E59429FEDD0073A4E3E9 /* BootBakerHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		533F2AB97A6D23F55F1875BA /* BakeJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4FE4090EAD0B2704FBD7DAA /* BakeJob.swift */; };
+		558DE253B9D36ED9D72F9A2C /* RawImageWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081157BF5234F0B324DC1CA7 /* RawImageWriter.swift */; };
+		5A5731631707A8C965719395 /* ConfirmEraseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914B145DE9612CC8265A0DA8 /* ConfirmEraseSheet.swift */; };
+		5AD3AF0A02C99EC5DB010350 /* JobView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6785C414BEE8574365A9FE9B /* JobView.swift */; };
+		690C95B3978791C273D164C9 /* com.abdelillah.BootBaker.Helper.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = 759B453A575344AAC1800723 /* com.abdelillah.BootBaker.Helper.plist */; };
+		710EC4479B8D9BC53491AAD5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A9401BA47CECC06C6BA9F5 /* SettingsView.swift */; };
+		71E8AB19877B677C5FE54FA4 /* OptionsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F908BA48C283A2583EA670B /* OptionsCard.swift */; };
+		75E23AF6247A4122D9CEBBF2 /* HelperService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F2E7F20B448977866008595 /* HelperService.swift */; };
+		7B93DD342DB7FF30571DFD57 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A16798F788FC04AC8AC19E1 /* Components.swift */; };
+		7BE1A47A132F90902261DA95 /* HelperListenerDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB67F7E2DA392ADFCF7187AE /* HelperListenerDelegate.swift */; };
+		7C4626D39482C0AFF0FAEF17 /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7F4214B7092C5CBB6ACEF95 /* ProcessRunner.swift */; };
+		830C9E97F47BDF4D5726D0DA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5BE0740F9A6D71DC98EC71 /* ContentView.swift */; };
+		AFF3EF0DFFB4CE05DE889011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BE26081753EFC45F8E531765 /* Assets.xcassets */; };
+		B4F447081D236D0C43ADEEDD /* ChecksumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 742624E16C8FD57FEBC71A13 /* ChecksumView.swift */; };
+		B992568480C86B1FB63E2DDC /* BootBakerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4E114559037FCCEC87D9C8 /* BootBakerApp.swift */; };
+		BB84E1690DCE1A6194BB2A6A /* Wimlib.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3A3294F72BAE4FE5BE2650E /* Wimlib.swift */; };
+		C0A1CB14F73B16B367373816 /* UnattendBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572AB0568AE33F5C14824801 /* UnattendBuilder.swift */; };
+		C1562F1607898CD7FE7A2B46 /* DriveCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A2FB823D0861C9E4530E42 /* DriveCard.swift */; };
+		C3A5ED6859FF7CC00598D753 /* FileCopier.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7EED784A174242AF7E6349C /* FileCopier.swift */; };
+		CEA37FCFB3D66BC02889E323 /* RawBaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = D97D7BE58EFE092F1E751CD2 /* RawBaker.swift */; };
+		D4E187ED505477D7B08153AC /* HelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DA9F8F614A59D686A695237 /* HelperProtocol.swift */; };
+		E6F788B716FC2046BBA1F305 /* ImageInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E807E4D62A20D4CF3496CFD /* ImageInspector.swift */; };
+		E7B8341CF13B04499189F13E /* EngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E41767904226AB17BB80BE5 /* EngineTests.swift */; };
+		F347F66A47BCE863E920675C /* Drive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0624F40212C3632EAF299846 /* Drive.swift */; };
+		F733DEAD4E32B74C966BAF1E /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF7A39762F8EC77824F61292 /* main.swift */; };
+		FB24C17E2BA7CC7280CC6385 /* WindowsBaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184ED71F11576F4A2AF296A5 /* WindowsBaker.swift */; };
+		FEF91B5ADA6403CBB0F7BC2A /* HelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0090780F039B5DB0692B22B /* HelperClient.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7398E75B5C4746327A63B6A0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EADB4C2AAB6353C122A9009F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6946C39F6A72CBCD0BF8120B;
+			remoteInfo = BootBakerHelper;
+		};
+		F9150419DCDB45F6C59F2BB5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EADB4C2AAB6353C122A9009F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FD21647B17D7B6E0FD2BCBB1;
+			remoteInfo = BootBaker;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C760C83303FB66465EB932F8 /* CopyFiles */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/LaunchDaemons;
+			dstSubfolderSpec = 1;
+			files = (
+				690C95B3978791C273D164C9 /* com.abdelillah.BootBaker.Helper.plist in CopyFiles */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E6D1B9E4E8C495DC1A65AAE2 /* Embed Dependencies */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (
+				52A653AF667A0D8A5F40FABD /* BootBakerHelper in Embed Dependencies */,
+			);
+			name = "Embed Dependencies";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0624F40212C3632EAF299846 /* Drive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drive.swift; sourceTree = "<group>"; };
+		081157BF5234F0B324DC1CA7 /* RawImageWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawImageWriter.swift; sourceTree = "<group>"; };
+		0DA9F8F614A59D686A695237 /* HelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperProtocol.swift; sourceTree = "<group>"; };
+		12032B61DF38FA60B879E4AF /* Checksum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Checksum.swift; sourceTree = "<group>"; };
+		184ED71F11576F4A2AF296A5 /* WindowsBaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowsBaker.swift; sourceTree = "<group>"; };
+		2E4D9EA395B0D84C40698F1D /* BootBaker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BootBaker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2F908BA48C283A2583EA670B /* OptionsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsCard.swift; sourceTree = "<group>"; };
+		42A2FB823D0861C9E4530E42 /* DriveCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveCard.swift; sourceTree = "<group>"; };
+		48E4E59429FEDD0073A4E3E9 /* BootBakerHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = BootBakerHelper; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A16798F788FC04AC8AC19E1 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		572AB0568AE33F5C14824801 /* UnattendBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnattendBuilder.swift; sourceTree = "<group>"; };
+		5E5BE0740F9A6D71DC98EC71 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		5E807E4D62A20D4CF3496CFD /* ImageInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageInspector.swift; sourceTree = "<group>"; };
+		6785C414BEE8574365A9FE9B /* JobView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobView.swift; sourceTree = "<group>"; };
+		6ACA0A81A4CE5AB3C76C4CAF /* DriveManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveManager.swift; sourceTree = "<group>"; };
+		742624E16C8FD57FEBC71A13 /* ChecksumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecksumView.swift; sourceTree = "<group>"; };
+		759B453A575344AAC1800723 /* com.abdelillah.BootBaker.Helper.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = com.abdelillah.BootBaker.Helper.plist; sourceTree = "<group>"; };
+		7E41767904226AB17BB80BE5 /* EngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineTests.swift; sourceTree = "<group>"; };
+		8F2E7F20B448977866008595 /* HelperService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperService.swift; sourceTree = "<group>"; };
+		914B145DE9612CC8265A0DA8 /* ConfirmEraseSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmEraseSheet.swift; sourceTree = "<group>"; };
+		A0090780F039B5DB0692B22B /* HelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperClient.swift; sourceTree = "<group>"; };
+		AD4E114559037FCCEC87D9C8 /* BootBakerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BootBakerApp.swift; sourceTree = "<group>"; };
+		B3A3294F72BAE4FE5BE2650E /* Wimlib.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wimlib.swift; sourceTree = "<group>"; };
+		B9749785DA993C711517ADDA /* SourceImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceImage.swift; sourceTree = "<group>"; };
+		BB67F7E2DA392ADFCF7187AE /* HelperListenerDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperListenerDelegate.swift; sourceTree = "<group>"; };
+		BE26081753EFC45F8E531765 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BF7A39762F8EC77824F61292 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		CB32E0C5F532E6F076253BB1 /* BootBakerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BootBakerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D8A9401BA47CECC06C6BA9F5 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D97D7BE58EFE092F1E751CD2 /* RawBaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawBaker.swift; sourceTree = "<group>"; };
+		DD04D64569135F4ED00B06E3 /* ImageCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCard.swift; sourceTree = "<group>"; };
+		E7EED784A174242AF7E6349C /* FileCopier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileCopier.swift; sourceTree = "<group>"; };
+		E7F4214B7092C5CBB6ACEF95 /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
+		F4FE4090EAD0B2704FBD7DAA /* BakeJob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BakeJob.swift; sourceTree = "<group>"; };
+		FF260C881A17EC975F625D0B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		FF3BC0E24C9FA96B54994BB8 /* DiskUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUtil.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0ED410D220C775927B9AE7A2 /* BootBaker */ = {
+			isa = PBXGroup;
+			children = (
+				ED57F2C36B9FD2104D4A79F4 /* App */,
+				39ED01E7442302D097D9C684 /* Engine */,
+				3FF1DB348AFA06A1398826B0 /* Model */,
+				EE17453E1312A3BA62F83981 /* Resources */,
+				FA3E4282C070127BCF2D6607 /* Views */,
+			);
+			path = BootBaker;
+			sourceTree = "<group>";
+		};
+		2CBB135D049F35BD12BC12BC /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				B913D70FC5CE4EC53A72D43D /* BootBakerTests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		30057D6470EE77AADB8ADC13 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				759B453A575344AAC1800723 /* com.abdelillah.BootBaker.Helper.plist */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		39ED01E7442302D097D9C684 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				12032B61DF38FA60B879E4AF /* Checksum.swift */,
+				E7EED784A174242AF7E6349C /* FileCopier.swift */,
+				A0090780F039B5DB0692B22B /* HelperClient.swift */,
+				5E807E4D62A20D4CF3496CFD /* ImageInspector.swift */,
+				E7F4214B7092C5CBB6ACEF95 /* ProcessRunner.swift */,
+				D97D7BE58EFE092F1E751CD2 /* RawBaker.swift */,
+				572AB0568AE33F5C14824801 /* UnattendBuilder.swift */,
+				B3A3294F72BAE4FE5BE2650E /* Wimlib.swift */,
+				184ED71F11576F4A2AF296A5 /* WindowsBaker.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		3FF1DB348AFA06A1398826B0 /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				FF260C881A17EC975F625D0B /* AppModel.swift */,
+				F4FE4090EAD0B2704FBD7DAA /* BakeJob.swift */,
+				0624F40212C3632EAF299846 /* Drive.swift */,
+				6ACA0A81A4CE5AB3C76C4CAF /* DriveManager.swift */,
+				B9749785DA993C711517ADDA /* SourceImage.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		59F9B36602DA15848056EF83 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				2E4D9EA395B0D84C40698F1D /* BootBaker.app */,
+				48E4E59429FEDD0073A4E3E9 /* BootBakerHelper */,
+				CB32E0C5F532E6F076253BB1 /* BootBakerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6C7272AD1EF5EC364BDEF00B /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				FF3BC0E24C9FA96B54994BB8 /* DiskUtil.swift */,
+				0DA9F8F614A59D686A695237 /* HelperProtocol.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		93066CCBA2EDBD0B75D20FF2 = {
+			isa = PBXGroup;
+			children = (
+				BA8A615C7144683D3C81E2FC /* Sources */,
+				30057D6470EE77AADB8ADC13 /* Support */,
+				2CBB135D049F35BD12BC12BC /* Tests */,
+				59F9B36602DA15848056EF83 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A7D14581550C482A1B63EA97 /* BootBakerHelper */ = {
+			isa = PBXGroup;
+			children = (
+				BB67F7E2DA392ADFCF7187AE /* HelperListenerDelegate.swift */,
+				8F2E7F20B448977866008595 /* HelperService.swift */,
+				BF7A39762F8EC77824F61292 /* main.swift */,
+				081157BF5234F0B324DC1CA7 /* RawImageWriter.swift */,
+			);
+			path = BootBakerHelper;
+			sourceTree = "<group>";
+		};
+		B913D70FC5CE4EC53A72D43D /* BootBakerTests */ = {
+			isa = PBXGroup;
+			children = (
+				7E41767904226AB17BB80BE5 /* EngineTests.swift */,
+			);
+			path = BootBakerTests;
+			sourceTree = "<group>";
+		};
+		BA8A615C7144683D3C81E2FC /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				0ED410D220C775927B9AE7A2 /* BootBaker */,
+				A7D14581550C482A1B63EA97 /* BootBakerHelper */,
+				6C7272AD1EF5EC364BDEF00B /* Shared */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		ED57F2C36B9FD2104D4A79F4 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AD4E114559037FCCEC87D9C8 /* BootBakerApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EE17453E1312A3BA62F83981 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BE26081753EFC45F8E531765 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		FA3E4282C070127BCF2D6607 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				742624E16C8FD57FEBC71A13 /* ChecksumView.swift */,
+				4A16798F788FC04AC8AC19E1 /* Components.swift */,
+				914B145DE9612CC8265A0DA8 /* ConfirmEraseSheet.swift */,
+				5E5BE0740F9A6D71DC98EC71 /* ContentView.swift */,
+				42A2FB823D0861C9E4530E42 /* DriveCard.swift */,
+				DD04D64569135F4ED00B06E3 /* ImageCard.swift */,
+				6785C414BEE8574365A9FE9B /* JobView.swift */,
+				2F908BA48C283A2583EA670B /* OptionsCard.swift */,
+				D8A9401BA47CECC06C6BA9F5 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6946C39F6A72CBCD0BF8120B /* BootBakerHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C2F125A37E502F57596F2AAE /* Build configuration list for PBXNativeTarget "BootBakerHelper" */;
+			buildPhases = (
+				1E74733BF0550C814587981C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BootBakerHelper;
+			packageProductDependencies = (
+			);
+			productName = BootBakerHelper;
+			productReference = 48E4E59429FEDD0073A4E3E9 /* BootBakerHelper */;
+			productType = "com.apple.product-type.tool";
+		};
+		87CC26995C4937E0EDDA2509 /* BootBakerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D08FBCB6D84500136E655514 /* Build configuration list for PBXNativeTarget "BootBakerTests" */;
+			buildPhases = (
+				33C9849903FD7289B79F84CF /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C9A6FA20ECFAC864EAB19EA1 /* PBXTargetDependency */,
+			);
+			name = BootBakerTests;
+			packageProductDependencies = (
+			);
+			productName = BootBakerTests;
+			productReference = CB32E0C5F532E6F076253BB1 /* BootBakerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		FD21647B17D7B6E0FD2BCBB1 /* BootBaker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 137A1FCE98F5DEE4BE1115A0 /* Build configuration list for PBXNativeTarget "BootBaker" */;
+			buildPhases = (
+				374C05A4B8D9258A3EB3A495 /* Sources */,
+				1E7ACA09A74F4714112AA70A /* Bundle wimlib */,
+				71CD06FBDC7F0E4C0761E3DC /* Resources */,
+				C760C83303FB66465EB932F8 /* CopyFiles */,
+				E6D1B9E4E8C495DC1A65AAE2 /* Embed Dependencies */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				13DC30203017F821D04E4CF6 /* PBXTargetDependency */,
+			);
+			name = BootBaker;
+			packageProductDependencies = (
+			);
+			productName = BootBaker;
+			productReference = 2E4D9EA395B0D84C40698F1D /* BootBaker.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		EADB4C2AAB6353C122A9009F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					6946C39F6A72CBCD0BF8120B = {
+						DevelopmentTeam = S9BZ85Q3P3;
+						ProvisioningStyle = Automatic;
+					};
+					87CC26995C4937E0EDDA2509 = {
+						DevelopmentTeam = S9BZ85Q3P3;
+						ProvisioningStyle = Automatic;
+					};
+					FD21647B17D7B6E0FD2BCBB1 = {
+						DevelopmentTeam = S9BZ85Q3P3;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 2A17A40B3193C483B6E9E529 /* Build configuration list for PBXProject "BootBaker" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 93066CCBA2EDBD0B75D20FF2;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 59F9B36602DA15848056EF83 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FD21647B17D7B6E0FD2BCBB1 /* BootBaker */,
+				6946C39F6A72CBCD0BF8120B /* BootBakerHelper */,
+				87CC26995C4937E0EDDA2509 /* BootBakerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		71CD06FBDC7F0E4C0761E3DC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AFF3EF0DFFB4CE05DE889011 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		1E7ACA09A74F4714112AA70A /* Bundle wimlib */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle wimlib";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\nDEST=\"${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Helpers\"\nDOCS=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/wimlib\"\nmkdir -p \"$DEST\" \"$DOCS\"\nfor f in wimlib-imagex libwim.15.dylib; do\n  cp -f \"${PROJECT_DIR}/Vendor/wimlib/$f\" \"$DEST/$f\"\ndone\nfor f in COPYING COPYING.GPLv3 COPYING.LGPL VERSION; do\n  cp -f \"${PROJECT_DIR}/Vendor/wimlib/$f\" \"$DOCS/$f\"\ndone\nchmod u+w \"$DEST\"/*\nIDENT=\"${EXPANDED_CODE_SIGN_IDENTITY:--}\"\ncodesign --force --options runtime --timestamp=none -s \"$IDENT\" \"$DEST/libwim.15.dylib\"\ncodesign --force --options runtime --timestamp=none -s \"$IDENT\" -i com.abdelillah.BootBaker.wimlib \"$DEST/wimlib-imagex\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1E74733BF0550C814587981C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0E94FD080D230B46DACF44E1 /* DiskUtil.swift in Sources */,
+				7BE1A47A132F90902261DA95 /* HelperListenerDelegate.swift in Sources */,
+				3A5DF32BBDEB731D27AD8217 /* HelperProtocol.swift in Sources */,
+				75E23AF6247A4122D9CEBBF2 /* HelperService.swift in Sources */,
+				558DE253B9D36ED9D72F9A2C /* RawImageWriter.swift in Sources */,
+				F733DEAD4E32B74C966BAF1E /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		33C9849903FD7289B79F84CF /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E7B8341CF13B04499189F13E /* EngineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		374C05A4B8D9258A3EB3A495 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				447B698498BFF5370DBE8557 /* AppModel.swift in Sources */,
+				533F2AB97A6D23F55F1875BA /* BakeJob.swift in Sources */,
+				B992568480C86B1FB63E2DDC /* BootBakerApp.swift in Sources */,
+				43114BAD8EE125822E79DAF2 /* Checksum.swift in Sources */,
+				B4F447081D236D0C43ADEEDD /* ChecksumView.swift in Sources */,
+				7B93DD342DB7FF30571DFD57 /* Components.swift in Sources */,
+				5A5731631707A8C965719395 /* ConfirmEraseSheet.swift in Sources */,
+				830C9E97F47BDF4D5726D0DA /* ContentView.swift in Sources */,
+				1F9482BC029B8D206BC94A5B /* DiskUtil.swift in Sources */,
+				F347F66A47BCE863E920675C /* Drive.swift in Sources */,
+				C1562F1607898CD7FE7A2B46 /* DriveCard.swift in Sources */,
+				404405F38E4CE32273AD093F /* DriveManager.swift in Sources */,
+				C3A5ED6859FF7CC00598D753 /* FileCopier.swift in Sources */,
+				FEF91B5ADA6403CBB0F7BC2A /* HelperClient.swift in Sources */,
+				D4E187ED505477D7B08153AC /* HelperProtocol.swift in Sources */,
+				0A1DF8DB06D223C13E5761C9 /* ImageCard.swift in Sources */,
+				E6F788B716FC2046BBA1F305 /* ImageInspector.swift in Sources */,
+				5AD3AF0A02C99EC5DB010350 /* JobView.swift in Sources */,
+				71E8AB19877B677C5FE54FA4 /* OptionsCard.swift in Sources */,
+				7C4626D39482C0AFF0FAEF17 /* ProcessRunner.swift in Sources */,
+				CEA37FCFB3D66BC02889E323 /* RawBaker.swift in Sources */,
+				710EC4479B8D9BC53491AAD5 /* SettingsView.swift in Sources */,
+				033BE42B54781C1982D4DDAD /* SourceImage.swift in Sources */,
+				C0A1CB14F73B16B367373816 /* UnattendBuilder.swift in Sources */,
+				BB84E1690DCE1A6194BB2A6A /* Wimlib.swift in Sources */,
+				FB24C17E2BA7CC7280CC6385 /* WindowsBaker.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		13DC30203017F821D04E4CF6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6946C39F6A72CBCD0BF8120B /* BootBakerHelper */;
+			targetProxy = 7398E75B5C4746327A63B6A0 /* PBXContainerItemProxy */;
+		};
+		C9A6FA20ECFAC864EAB19EA1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FD21647B17D7B6E0FD2BCBB1 /* BootBaker */;
+			targetProxy = F9150419DCDB45F6C59F2BB5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3500F134CB6962C3A271F2C7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.abdelillah.BootBakerTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BootBaker.app/Contents/MacOS/BootBaker";
+			};
+			name = Debug;
+		};
+		4235ED27D786D661695443DA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = S9BZ85Q3P3;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5E6BD4D8B49DD40FAB206528 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = S9BZ85Q3P3;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		9893FBC246F7921EB82BA0E5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.abdelillah.BootBakerTests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BootBaker.app/Contents/MacOS/BootBaker";
+			};
+			name = Release;
+		};
+		B27CDBA8042CE35D64A0E0CA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				INFOPLIST_FILE = "Support/Helper-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_CODE_SIGN_FLAGS = "--identifier com.abdelillah.BootBaker.Helper";
+				PRODUCT_BUNDLE_IDENTIFIER = com.abdelillah.BootBaker.Helper;
+				PRODUCT_NAME = BootBakerHelper;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		CEB0BF9B1D2234341DB34394 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
+				INFOPLIST_FILE = "Support/Helper-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_CODE_SIGN_FLAGS = "--identifier com.abdelillah.BootBaker.Helper";
+				PRODUCT_BUNDLE_IDENTIFIER = com.abdelillah.BootBaker.Helper;
+				PRODUCT_NAME = BootBakerHelper;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		E67C521A01E940961CCCDC84 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Support/BootBaker.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = "Support/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.abdelillah.BootBaker;
+				PRODUCT_NAME = BootBaker;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		E99F6BC14236E95134BCB804 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Support/BootBaker.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = "Support/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.abdelillah.BootBaker;
+				PRODUCT_NAME = BootBaker;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		137A1FCE98F5DEE4BE1115A0 /* Build configuration list for PBXNativeTarget "BootBaker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E67C521A01E940961CCCDC84 /* Debug */,
+				E99F6BC14236E95134BCB804 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		2A17A40B3193C483B6E9E529 /* Build configuration list for PBXProject "BootBaker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E6BD4D8B49DD40FAB206528 /* Debug */,
+				4235ED27D786D661695443DA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C2F125A37E502F57596F2AAE /* Build configuration list for PBXNativeTarget "BootBakerHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B27CDBA8042CE35D64A0E0CA /* Debug */,
+				CEB0BF9B1D2234341DB34394 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D08FBCB6D84500136E655514 /* Build configuration list for PBXNativeTarget "BootBakerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3500F134CB6962C3A271F2C7 /* Debug */,
+				9893FBC246F7921EB82BA0E5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = EADB4C2AAB6353C122A9009F /* Project object */;
+}

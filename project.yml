@@ -1,0 +1,96 @@
+name: BootBaker
+options:
+  bundleIdPrefix: com.abdelillah
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: S9BZ85Q3P3
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "Apple Development"
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    DEAD_CODE_STRIPPING: YES
+targets:
+  BootBaker:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/BootBaker
+      - path: Sources/Shared
+      - path: Support/com.abdelillah.BootBaker.Helper.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchDaemons
+    dependencies:
+      - target: BootBakerHelper
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.abdelillah.BootBaker
+        PRODUCT_NAME: BootBaker
+        INFOPLIST_FILE: Support/App-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Support/BootBaker.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+    postCompileScripts:
+      - name: Bundle wimlib
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          DEST="${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/Helpers"
+          DOCS="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/wimlib"
+          mkdir -p "$DEST" "$DOCS"
+          for f in wimlib-imagex libwim.15.dylib; do
+            cp -f "${PROJECT_DIR}/Vendor/wimlib/$f" "$DEST/$f"
+          done
+          for f in COPYING COPYING.GPLv3 COPYING.LGPL VERSION; do
+            cp -f "${PROJECT_DIR}/Vendor/wimlib/$f" "$DOCS/$f"
+          done
+          chmod u+w "$DEST"/*
+          IDENT="${EXPANDED_CODE_SIGN_IDENTITY:--}"
+          codesign --force --options runtime --timestamp=none -s "$IDENT" "$DEST/libwim.15.dylib"
+          codesign --force --options runtime --timestamp=none -s "$IDENT" -i com.abdelillah.BootBaker.wimlib "$DEST/wimlib-imagex"
+  BootBakerHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/BootBakerHelper
+      - path: Sources/Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.abdelillah.BootBaker.Helper
+        PRODUCT_NAME: BootBakerHelper
+        INFOPLIST_FILE: Support/Helper-Info.plist
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        SKIP_INSTALL: YES
+        OTHER_CODE_SIGN_FLAGS: "--identifier com.abdelillah.BootBaker.Helper"
+  BootBakerTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/BootBakerTests
+    dependencies:
+      - target: BootBaker
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.abdelillah.BootBakerTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/BootBaker.app/Contents/MacOS/BootBaker"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  BootBaker:
+    build:
+      targets:
+        BootBaker: all
+    test:
+      targets:
+        - BootBakerTests

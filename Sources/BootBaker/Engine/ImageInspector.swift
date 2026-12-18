@@ -1,0 +1,92 @@
+import Foundation
+
+/// Mounts an image read-only and works out what it is.
+enum ImageInspector {
+    static func inspect(_ url: URL, cancel: CancelToken? = nil) async throws -> SourceImage {
+        let path = url.path
+        let attrs = try FileManager.default.attributesOfItem(atPath: path)
+        let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
+        guard size > 0 else { throw BakeError.failed("The file is empty.") }
+
+        let header = readHeader(path)
+        let hybrid = header.count >= 512 && header[510] == 0x55 && header[511] == 0xAA
+
+        var image = SourceImage(url: url, fileSize: size, kind: hybrid ? .rawBootable : .unknown)
+
+        // Try mounting: Windows ISOs (UDF) mount fine; raw .img files usually don't.
+        guard let mount = try? await attach(path, cancel: cancel) else { return image }
+        image.mountPoint = mount
+
+        let fm = FileManager.default
+        let sources = (mount as NSString).appendingPathComponent("sources")
+        let candidates = ["install.wim", "install.esd"]
+        guard let installName = candidates.first(where: { fm.fileExists(atPath: (sources as NSString).appendingPathComponent($0)) }) else {
+            return image
+        }
+        let installPath = (sources as NSString).appendingPathComponent(installName)
+        let installSize = ((try? fm.attributesOfItem(atPath: installPath)[.size]) as? NSNumber)?.int64Value ?? 0
+
+        var total: Int64 = 0
+        var largestOther: Int64 = 0
+        if let e = fm.enumerator(at: URL(fileURLWithPath: mount), includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey]) {
+            for case let f as URL in e {
+                let v = try? f.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+                guard v?.isRegularFile == true else { continue }
+                let s = Int64(v?.fileSize ?? 0)
+                total += s
+                if f.path != installPath { largestOther = max(largestOther, s) }
+            }
+        }
+
+        var info = Wimlib.ImageInfo()
+        if let exe = Wimlib.executable,
+           let out = try? await ProcessRunner.run(exe, ["info", installPath], cancel: cancel) {
+            info = Wimlib.parseInfo(out.output)
+        }
+
+        let efiDir = (mount as NSString).appendingPathComponent("efi/boot")
+        let hasUEFI = ((try? fm.contentsOfDirectory(atPath: efiDir)) ?? []).contains { $0.lowercased().hasSuffix(".efi") }
+        let hasBIOS = fm.fileExists(atPath: (mount as NSString).appendingPathComponent("bootmgr"))
+
+        image.kind = .windows(.init(
+            installRelativePath: "sources/\(installName)",
+            installSize: installSize,
+            contentSize: total,
+            largestOtherFile: largestOther,
+            info: info,
+            hasUEFIBoot: hasUEFI,
+            hasBIOSBoot: hasBIOS,
+            volumeName: (mount as NSString).lastPathComponent))
+        return image
+    }
+
+    static func readHeader(_ path: String) -> [UInt8] {
+        guard let h = FileHandle(forReadingAtPath: path) else { return [] }
+        defer { try? h.close() }
+        return [UInt8]((try? h.read(upToCount: 512)) ?? Data())
+    }
+
+    /// `hdiutil attach -readonly -nobrowse`, returning the mount point.
+    static func attach(_ path: String, cancel: CancelToken?) async throws -> String {
+        let r = try await ProcessRunner.run("/usr/bin/hdiutil",
+            ["attach", "-readonly", "-nobrowse", "-noverify", "-noautofsck", "-plist", path], cancel: cancel)
+        guard r.status == 0,
+              let start = r.output.range(of: "<?xml"),
+              let data = String(r.output[start.lowerBound...]).data(using: .utf8),
+              let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let entities = plist["system-entities"] as? [[String: Any]],
+              let mp = entities.compactMap({ $0["mount-point"] as? String }).first
+        else { throw BakeError.failed("Could not mount the image.") }
+        return mp
+    }
+
+    static func detach(_ mountPoint: String) {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
+        p.arguments = ["detach", mountPoint, "-force"]
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        try? p.run()
+        p.waitUntilExit()
+    }
+}
