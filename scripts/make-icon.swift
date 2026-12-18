@@ -1,4 +1,4 @@
-// Renders the BootBaker app icon: a USB stick on a dark tile, lit from behind by a warm glow.
+// Renders the BootBaker app icon: a 3D white USB stick with a pressed-in power symbol, on a warm tile.
 // Usage: swift scripts/make-icon.swift <output.appiconset> [preview.png]
 import AppKit
 
@@ -9,122 +9,131 @@ let sizes: [(Int, Int)] = [(16,1),(16,2),(32,1),(32,2),(128,1),(128,2),(256,1),(
 func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: a)
 }
+func grad(_ c: [CGColor], _ l: [CGFloat]) -> CGGradient {
+    CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: c as CFArray, locations: l)!
+}
+func rr(_ r: CGRect, _ radius: CGFloat) -> CGPath {
+    CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil)
+}
 
-func gradient(_ colors: [CGColor], _ locations: [CGFloat]) -> CGGradient {
-    CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: colors as CFArray, locations: locations)!
+/// IEC power symbol as a stroked path: open ring plus a bar through the gap.
+func powerPath(center c: CGPoint, radius r: CGFloat, width w: CGFloat) -> CGPath {
+    let p = CGMutablePath()
+    let gap: CGFloat = .pi / 4.2
+    p.addArc(center: c, radius: r, startAngle: .pi / 2 + gap, endAngle: .pi / 2 - gap + 2 * .pi, clockwise: false)
+    p.move(to: CGPoint(x: c.x, y: c.y + r * 1.12))
+    p.addLine(to: CGPoint(x: c.x, y: c.y + r * 0.2))
+    return p.copy(strokingWithWidth: w, lineCap: .round, lineJoin: .round, miterLimit: 10)
+}
+
+/// Fills `shape` extruded by `depth` towards bottom-right, so it looks like a solid block.
+func extrude(_ ctx: CGContext, _ shape: CGPath, depth: CGFloat, dir: CGVector, side: CGGradient, bounds: CGRect) {
+    let steps = Int(depth)
+    for i in stride(from: steps, through: 1, by: -1) {
+        var t = CGAffineTransform(translationX: dir.dx * CGFloat(i), y: dir.dy * CGFloat(i))
+        guard let moved = shape.copy(using: &t) else { continue }
+        ctx.saveGState()
+        ctx.addPath(moved); ctx.clip()
+        ctx.drawLinearGradient(side, start: CGPoint(x: bounds.minX, y: bounds.maxY),
+                               end: CGPoint(x: bounds.maxX, y: bounds.minY), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        ctx.restoreGState()
+    }
 }
 
 func render(_ px: Int) -> Data {
     let s = CGFloat(px)
-    let space = CGColorSpace(name: CGColorSpace.sRGB)!
     let ctx = CGContext(data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0,
-                        space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-    // Work in a 1024-unit canvas.
+                        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     ctx.scaleBy(x: s / 1024, y: s / 1024)
+    ctx.interpolationQuality = .high
 
-    // Tile: macOS icon grid, 824pt squircle-ish rounded rect centred in 1024.
+    // --- Tile ---
     let tile = CGRect(x: 100, y: 100, width: 824, height: 824)
-    let tilePath = CGPath(roundedRect: tile, cornerWidth: 185, cornerHeight: 185, transform: nil)
-
+    let tilePath = rr(tile, 185)
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 28, color: rgb(0, 0, 0, 0.35))
-    ctx.addPath(tilePath)
-    ctx.setFillColor(rgb(24, 24, 30))
-    ctx.fillPath()
+    ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 24, color: rgb(0, 0, 0, 0.28))
+    ctx.addPath(tilePath); ctx.setFillColor(rgb(230, 80, 46)); ctx.fillPath()
     ctx.restoreGState()
-
-    ctx.saveGState()
-    ctx.addPath(tilePath)
-    ctx.clip()
-    // Deep graphite base.
-    ctx.drawLinearGradient(gradient([rgb(46, 44, 52), rgb(20, 19, 24)], [0, 1]),
+    ctx.saveGState(); ctx.addPath(tilePath); ctx.clip()
+    ctx.drawLinearGradient(grad([rgb(255, 168, 84), rgb(244, 98, 50), rgb(206, 48, 46)], [0, 0.55, 1]),
                            start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
-    // Warm glow behind the stick, low and slightly right: the "oven".
-    ctx.drawRadialGradient(gradient([rgb(255, 138, 61, 0.95), rgb(232, 84, 40, 0.55), rgb(180, 50, 30, 0)], [0, 0.45, 1]),
-                           startCenter: CGPoint(x: 540, y: 430), startRadius: 0,
-                           endCenter: CGPoint(x: 540, y: 430), endRadius: 430, options: [])
-    // Soft top highlight on the tile.
-    ctx.drawLinearGradient(gradient([rgb(255, 255, 255, 0.10), rgb(255, 255, 255, 0)], [0, 1]),
-                           start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 640), options: [])
+    // Light from top-left.
+    ctx.drawRadialGradient(grad([rgb(255, 230, 190, 0.45), rgb(255, 230, 190, 0)], [0, 1]),
+                           startCenter: CGPoint(x: 300, y: 820), startRadius: 0,
+                           endCenter: CGPoint(x: 300, y: 820), endRadius: 620, options: [])
+    // Inner rim so the tile edge catches light.
+    ctx.addPath(tilePath); ctx.setStrokeColor(rgb(255, 255, 255, 0.22)); ctx.setLineWidth(6); ctx.strokePath()
     ctx.restoreGState()
 
-    // The stick, drawn upright then rotated 45°.
-    ctx.saveGState()
-    ctx.translateBy(x: 512, y: 512)
-    ctx.rotate(by: -.pi / 4)
+    // --- Stick geometry (front face) ---
+    let body = CGRect(x: 340, y: 200, width: 320, height: 430)
+    let bodyPath = rr(body, 74)
+    let conn = CGRect(x: 404, y: 616, width: 192, height: 196)
+    let connPath = rr(conn, 20)
+    let dir = CGVector(dx: 0.55, dy: -0.85)   // extrusion towards bottom-right
+    let depth: CGFloat = 46
 
-    let bodyW: CGFloat = 230, bodyH: CGFloat = 430
-    let body = CGRect(x: -bodyW / 2, y: -bodyH / 2 - 60, width: bodyW, height: bodyH)
-    let connW: CGFloat = 160, connH: CGFloat = 170
-    let conn = CGRect(x: -connW / 2, y: body.maxY - 8, width: connW, height: connH)
-
-    // Drop shadow for the whole stick.
+    // Cast shadow on the tile.
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 18, height: -24), blur: 40, color: rgb(0, 0, 0, 0.45))
-    ctx.addPath(CGPath(roundedRect: conn, cornerWidth: 14, cornerHeight: 14, transform: nil))
-    ctx.addPath(CGPath(roundedRect: body, cornerWidth: 58, cornerHeight: 58, transform: nil))
-    ctx.setFillColor(rgb(30, 30, 30))
-    ctx.fillPath()
+    ctx.setShadow(offset: CGSize(width: 34, height: -46), blur: 60, color: rgb(110, 20, 10, 0.55))
+    ctx.addPath(bodyPath); ctx.addPath(connPath); ctx.setFillColor(rgb(200, 60, 40)); ctx.fillPath()
     ctx.restoreGState()
 
-    // Connector: brushed steel.
-    let connPath = CGPath(roundedRect: conn, cornerWidth: 14, cornerHeight: 14, transform: nil)
-    ctx.saveGState()
-    ctx.addPath(connPath)
-    ctx.clip()
-    ctx.drawLinearGradient(gradient([rgb(150, 154, 162), rgb(238, 240, 244), rgb(176, 180, 188), rgb(120, 124, 132)], [0, 0.35, 0.7, 1]),
+    // Connector: extruded steel.
+    extrude(ctx, connPath, depth: depth * 0.8, dir: dir,
+            side: grad([rgb(150, 154, 164), rgb(96, 100, 110)], [0, 1]), bounds: conn)
+    ctx.saveGState(); ctx.addPath(connPath); ctx.clip()
+    ctx.drawLinearGradient(grad([rgb(196, 200, 208), rgb(250, 251, 253), rgb(206, 210, 218), rgb(160, 164, 174)], [0, 0.35, 0.7, 1]),
                            start: CGPoint(x: conn.minX, y: 0), end: CGPoint(x: conn.maxX, y: 0), options: [])
-    // Two contact windows.
-    let holeW: CGFloat = 34, holeH: CGFloat = 34
-    for dx in [-36 as CGFloat, 36] {
-        let hole = CGRect(x: dx - holeW / 2, y: conn.maxY - 70, width: holeW, height: holeH)
-        ctx.addPath(CGPath(roundedRect: hole, cornerWidth: 5, cornerHeight: 5, transform: nil))
-        ctx.setFillColor(rgb(40, 40, 46))
-        ctx.fillPath()
+    for dx in [-44 as CGFloat, 44] {
+        let hole = CGRect(x: 500 + dx - 22 + 12, y: 718, width: 44, height: 44)
+        ctx.addPath(rr(hole, 7)); ctx.setFillColor(rgb(70, 72, 82)); ctx.fillPath()
+        // lit lower edge of each window
+        ctx.addPath(rr(hole.insetBy(dx: 0, dy: 0), 7)); ctx.setStrokeColor(rgb(255, 255, 255, 0.5)); ctx.setLineWidth(3); ctx.strokePath()
     }
     ctx.restoreGState()
 
-    // Body: satin graphite with a warm rim where the glow hits.
-    let bodyPath = CGPath(roundedRect: body, cornerWidth: 58, cornerHeight: 58, transform: nil)
-    ctx.saveGState()
-    ctx.addPath(bodyPath)
-    ctx.clip()
-    ctx.drawLinearGradient(gradient([rgb(72, 72, 82), rgb(44, 44, 52), rgb(28, 28, 34)], [0, 0.5, 1]),
-                           start: CGPoint(x: body.minX, y: 0), end: CGPoint(x: body.maxX, y: 0), options: [])
-    // Glossy face highlight.
-    ctx.drawLinearGradient(gradient([rgb(255, 255, 255, 0.16), rgb(255, 255, 255, 0)], [0, 1]),
-                           start: CGPoint(x: body.minX, y: 0), end: CGPoint(x: body.midX, y: 0), options: [])
+    // Body: extruded white block.
+    extrude(ctx, bodyPath, depth: depth, dir: dir,
+            side: grad([rgb(232, 226, 222), rgb(196, 186, 182), rgb(168, 154, 150)], [0, 0.5, 1]), bounds: body)
+    ctx.saveGState(); ctx.addPath(bodyPath); ctx.clip()
+    ctx.drawLinearGradient(grad([rgb(255, 255, 255), rgb(248, 245, 243), rgb(232, 226, 224)], [0, 0.55, 1]),
+                           start: CGPoint(x: body.minX, y: body.maxY), end: CGPoint(x: body.maxX, y: body.minY), options: [])
+    // Specular sheen along the top-left.
+    ctx.drawRadialGradient(grad([rgb(255, 255, 255, 0.9), rgb(255, 255, 255, 0)], [0, 1]),
+                           startCenter: CGPoint(x: body.minX + 80, y: body.maxY - 70), startRadius: 0,
+                           endCenter: CGPoint(x: body.minX + 80, y: body.maxY - 70), endRadius: 220, options: [])
+    ctx.restoreGState()
+    // Bevel: bright top-left edge, soft shade bottom-right.
+    ctx.saveGState(); ctx.addPath(bodyPath); ctx.clip()
+    ctx.addPath(bodyPath); ctx.setStrokeColor(rgb(255, 255, 255, 0.95)); ctx.setLineWidth(8); ctx.strokePath()
     ctx.restoreGState()
 
-    // Accent band near the connector.
-    let band = CGRect(x: body.minX, y: body.maxY - 92, width: bodyW, height: 34)
+    // Power symbol pressed into the face: dark recess with an inner shadow and a lit lower edge.
+    let c = CGPoint(x: 500, y: 405)
+    let sym = powerPath(center: c, radius: 92, width: 42)
     ctx.saveGState()
-    ctx.clip(to: band)
-    ctx.addPath(bodyPath)
-    ctx.clip()
-    ctx.drawLinearGradient(gradient([rgb(255, 170, 90), rgb(232, 88, 42)], [0, 1]),
-                           start: CGPoint(x: band.minX, y: 0), end: CGPoint(x: band.maxX, y: 0), options: [])
+    ctx.addPath(sym); ctx.clip()
+    ctx.drawLinearGradient(grad([rgb(226, 70, 40), rgb(250, 120, 60)], [0, 1]),
+                           start: CGPoint(x: c.x, y: c.y + 110), end: CGPoint(x: c.x, y: c.y - 110), options: [])
+    // inner shadow: a blurred copy of the face around the symbol, offset down-right
+    ctx.setShadow(offset: CGSize(width: 6, height: -8), blur: 14, color: rgb(90, 20, 10, 0.75))
+    let outer = CGMutablePath()
+    outer.addRect(CGRect(x: 300, y: 200, width: 400, height: 400))
+    outer.addPath(sym)
+    ctx.addPath(outer); ctx.setFillColor(rgb(0, 0, 0)); ctx.fillPath(using: .evenOdd)
     ctx.restoreGState()
-
-    // Thin rim light on the body edge.
-    ctx.addPath(bodyPath)
-    ctx.setStrokeColor(rgb(255, 150, 90, 0.35))
-    ctx.setLineWidth(6)
-    ctx.strokePath()
-
-    // Status LED.
-    let led = CGRect(x: -16, y: body.minY + 70, width: 32, height: 32)
+    // lit lower-right lip of the recess
     ctx.saveGState()
-    ctx.setShadow(offset: .zero, blur: 26, color: rgb(255, 150, 70, 0.9))
-    ctx.addEllipse(in: led)
-    ctx.setFillColor(rgb(255, 196, 120))
-    ctx.fillPath()
-    ctx.restoreGState()
+    var nudge = CGAffineTransform(translationX: 3, y: -4)
+    if let lip = sym.copy(using: &nudge) {
+        ctx.addPath(lip); ctx.addPath(sym); ctx.clip(using: .evenOdd)
+        ctx.addPath(lip); ctx.setFillColor(rgb(255, 255, 255, 0.85)); ctx.fillPath()
+    }
     ctx.restoreGState()
 
     let image = ctx.makeImage()!
-    let rep = NSBitmapImageRep(cgImage: image)
-    return rep.representation(using: .png, properties: [:])!
+    return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!
 }
 
 var images: [[String: String]] = []
