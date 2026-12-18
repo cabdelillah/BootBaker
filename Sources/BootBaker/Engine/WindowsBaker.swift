@@ -70,9 +70,13 @@ struct WindowsBaker {
         // 2. Erase.
         try cancel.check()
         await r.start("erase", detail: "Formatting /dev/\(bsd) as FAT32 (\(options.scheme.title))")
-        try await ProcessRunner.check(DiskUtil.path,
-            ["eraseDisk", "FAT32", label, options.scheme.diskutilName, "/dev/\(bsd)"],
-            cancel: cancel, onLine: { r.log($0) })
+        do {
+            try await ProcessRunner.check(DiskUtil.path,
+                ["eraseDisk", "FAT32", label, options.scheme.diskutilName, "/dev/\(bsd)"],
+                cancel: cancel, onLine: { r.log($0) })
+        } catch BakeError.failed(let message) {
+            throw Self.explainDriveFailure(bsd: bsd, message: message)
+        }
         let volume = try await Self.mountedDataVolume(bsd: bsd, cancel: cancel)
         r.log("Mounted at \(volume.mountPoint)")
         Self.disableIndexing(volume.mountPoint)
@@ -245,6 +249,19 @@ struct WindowsBaker {
             try await Task.sleep(nanoseconds: 500_000_000)
         }
         throw BakeError.failed("The new FAT32 volume did not mount.")
+    }
+
+    /// Turns a low-level diskutil failure into advice when the drive itself stopped responding.
+    static func explainDriveFailure(bsd: String, message: String) -> BakeError {
+        let gone = (try? DiskUtil.info(bsd)) == nil
+        if gone || message.contains("-69877") {
+            return .failed("""
+            The drive stopped responding while it was being erased\(gone ? " and has disconnected" : ""). \
+            Unplug it, plug it back in and try again. If it no longer shows up, or this keeps happening, \
+            the drive is probably failing; use another one. (\(message))
+            """)
+        }
+        return .failed(message)
     }
 
     /// Stops Spotlight and fseventsd from holding files open on the stick (they block ejecting).
