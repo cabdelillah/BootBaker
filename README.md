@@ -6,6 +6,14 @@ A native macOS app (SwiftUI) that makes bootable USB drives from an ISO.
 - **Raw image mode** (Linux ISOs, `.img`): byte-for-byte write to `/dev/rdiskN` with optional read-back SHA-256 verification, done by a privileged helper (`BootBakerHelper`, a launchd daemon registered with `SMAppService`).
 - Quick or thorough verification, progress with speed and ETA, eject with Spotlight disabled and forced unmount when needed, notifications, Dock badge, sleep prevention, checksum tool (SHA-256 / SHA-1 / MD5).
 
+## Installing
+
+Download `BootBaker-<version>.dmg` from the GitHub release, open it, and drag BootBaker onto Applications.
+
+Builds are signed with an Apple Development certificate and are not notarised, so on another Mac macOS blocks the first launch. Open it once, then go to System Settings > Privacy & Security and click **Open Anyway**.
+
+To make the DMG yourself: `scripts/make-dmg.sh` (writes `dist/BootBaker-<version>.dmg`).
+
 ## Safety
 
 Only `diskutil list external physical` disks are offered. Internal, virtual, startup and source-image disks are refused, both in the app and again inside the helper. Erasing needs the device name (e.g. `disk4`) typed in a confirmation sheet. The helper accepts XPC connections only from this app signed by the same team.
