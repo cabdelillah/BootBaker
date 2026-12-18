@@ -185,8 +185,24 @@ struct WindowsBaker {
 
         if options.verify == .quick {
             if win.needsSplit {
-                try await ProcessRunner.check(wim, ["info", swm, "--ref=\(dest.path)/sources/install*.swm"], cancel: cancel)
-                r.log("Split install image headers are valid")
+                // `info` reads only the first part's header; check every part it announces is present.
+                let out = try await ProcessRunner.check(wim, ["info", swm, "--header"], cancel: cancel)
+                var total = Self.splitPartCount(fromInfo: out)
+                if total == nil, let plain = try? await ProcessRunner.check(wim, ["info", swm], cancel: cancel) {
+                    total = Self.splitPartCount(fromInfo: plain)
+                }
+                guard let total, total >= 1 else {
+                    throw BakeError.failed("Verification failed: could not read the split install image header.")
+                }
+                let sources = dest.appendingPathComponent("sources")
+                for n in 2...max(2, total) where n <= total {
+                    let part = sources.appendingPathComponent("install\(n).swm").path
+                    guard fm.fileExists(atPath: part) else {
+                        throw BakeError.failed("Verification failed: install\(n).swm is missing.")
+                    }
+                    try await ProcessRunner.check(wim, ["info", part, "--header"], cancel: cancel)
+                }
+                r.log("Split install image headers are valid (\(total) parts)")
             }
             return
         }
@@ -249,6 +265,20 @@ struct WindowsBaker {
             try await Task.sleep(nanoseconds: 500_000_000)
         }
         throw BakeError.failed("The new FAT32 volume did not mount.")
+    }
+
+    /// Reads N from "Part Number: 1/N" (plain `info`) or "Total Parts = N" (`info --header`).
+    static func splitPartCount(fromInfo text: String) -> Int? {
+        for raw in text.split(whereSeparator: \.isNewline) {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if line.hasPrefix("Part Number:"), let slash = line.lastIndex(of: "/") {
+                return Int(line[line.index(after: slash)...].trimmingCharacters(in: .whitespaces))
+            }
+            if line.lowercased().hasPrefix("total parts"), let eq = line.lastIndex(where: { $0 == "=" || $0 == ":" }) {
+                return Int(line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces))
+            }
+        }
+        return nil
     }
 
     /// Turns a low-level diskutil failure into advice when the drive itself stopped responding.

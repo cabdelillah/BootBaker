@@ -38,6 +38,12 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(info.isWindows11)
     }
 
+    func testSplitPartCount() {
+        XCTAssertEqual(WindowsBaker.splitPartCount(fromInfo: "Part Number:    1/2\nBoot Index: 0"), 2)
+        XCTAssertEqual(WindowsBaker.splitPartCount(fromInfo: "Part Number                 = 1\nTotal Parts                 = 3"), 3)
+        XCTAssertNil(WindowsBaker.splitPartCount(fromInfo: "Image Count: 11"))
+    }
+
     func testFATLabel() {
         XCTAssertEqual(FAT32.sanitizeLabel("ccc oma_x64fre_en-us"), "CCCOMA_X64F")
         XCTAssertEqual(FAT32.sanitizeLabel("é!"), "")
