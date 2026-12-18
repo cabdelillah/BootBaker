@@ -8,7 +8,7 @@ A native macOS app (SwiftUI) that makes bootable USB drives from an ISO.
 
 ## Installing
 
-Download `BootBaker-<version>.dmg` from the GitHub release, open it, and drag BootBaker onto Applications.
+Download `BootBaker-<version>.dmg` from the GitHub release, open it, and drag BootBaker onto Applications. Requires macOS 14 or later on an Apple silicon Mac (the bundled wimlib is arm64 only).
 
 Builds are signed with an Apple Development certificate and are not notarised, so on another Mac macOS blocks the first launch. Open it once, then go to System Settings > Privacy & Security and click **Open Anyway**.
 
