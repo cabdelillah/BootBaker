@@ -144,20 +144,30 @@ struct WindowsBaker {
             let tmp = dir.appendingPathComponent("install.wim").path
             r.detail("Converting install.esd to install.wim (this uses temporary space on your Mac)")
             try await ProcessRunner.check(wim, ["export", source, "all", tmp, "--compress=LZX"], cancel: cancel) { [r] line in
-                if let f = Wimlib.parseProgress(line) { r.progress(fraction: f * 0.5) } else { r.log(line) }
+                if let f = Wimlib.parseProgress(line) { r.progress(fraction: f) } else { r.log(line) }
             }
             source = tmp
         }
-        let base = tempDir == nil ? 0.0 : 0.5
-        let target = dest.appendingPathComponent("sources/install.swm").path
-        try await ProcessRunner.check(wim, ["split", source, target, String(Self.splitSizeMiB)], cancel: cancel) { [r] line in
-            if let f = Wimlib.parseProgress(line) {
-                r.progress(fraction: base + f * (1 - base))
-                r.detail(line)
-            } else {
-                r.log(line)
+        let sourcesDir = dest.appendingPathComponent("sources")
+        let target = sourcesDir.appendingPathComponent("install.swm").path
+        let sourceSize = ((try? FileManager.default.attributesOfItem(atPath: source)[.size]) as? NSNumber)?.int64Value
+            ?? win.installSize
+
+        // wimlib buffers its progress output when writing to a pipe, so it arrives late and in bursts.
+        // Measure the .swm parts on the drive instead: live bytes, speed and time left.
+        let poller = Task.detached(priority: .utility) { [r] in
+            while !Task.isCancelled {
+                let written = Self.swmBytes(in: sourcesDir)
+                r.progress(done: min(written, sourceSize), total: sourceSize)
+                try? await Task.sleep(nanoseconds: 500_000_000)
             }
         }
+        defer { poller.cancel() }
+        try await ProcessRunner.check(wim, ["split", source, target, String(Self.splitSizeMiB)], cancel: cancel) { [r] line in
+            if Wimlib.parseProgress(line) == nil { r.log(line) }
+        }
+        poller.cancel()
+        r.progress(done: sourceSize, total: sourceSize, force: true)
         let parts = ((try? FileManager.default.contentsOfDirectory(atPath: dest.appendingPathComponent("sources").path)) ?? [])
             .filter { $0.lowercased().hasPrefix("install") && $0.lowercased().hasSuffix(".swm") }.sorted()
         r.log("Wrote \(parts.joined(separator: ", "))")
@@ -265,6 +275,16 @@ struct WindowsBaker {
             try await Task.sleep(nanoseconds: 500_000_000)
         }
         throw BakeError.failed("The new FAT32 volume did not mount.")
+    }
+
+    /// Total size of install*.swm files written so far.
+    static func swmBytes(in dir: URL) -> Int64 {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+        return names.filter { $0.lowercased().hasPrefix("install") && $0.lowercased().hasSuffix(".swm") }
+            .reduce(Int64(0)) { sum, name in
+                let size = (try? FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent(name).path)[.size]) as? NSNumber
+                return sum + (size?.int64Value ?? 0)
+            }
     }
 
     /// Reads N from "Part Number: 1/N" (plain `info`) or "Total Parts = N" (`info --header`).
