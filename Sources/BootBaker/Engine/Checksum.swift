@@ -6,11 +6,12 @@ enum Checksum {
     struct Result: Equatable {
         var sha256 = "", sha1 = "", md5 = ""
         func matches(_ expected: String) -> String? {
-            let e = expected.lowercased().filter(\.isHexDigit)
-            guard !e.isEmpty else { return nil }
-            if e == sha256 { return "SHA-256" }
-            if e == sha1 { return "SHA-1" }
-            if e == md5 { return "MD5" }
+            let text = expected.lowercased()
+            // Accept whole lines such as "<hash>  file.iso" or "SHA256 (file.iso) = <hash>", and hashes in groups.
+            let words = text.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+            let candidates = Set(words + [words.joined()])
+            for (hash, name) in [(sha256, "SHA-256"), (sha1, "SHA-1"), (md5, "MD5")]
+            where !hash.isEmpty && candidates.contains(hash) { return name }
             return nil
         }
     }

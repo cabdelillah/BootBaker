@@ -36,7 +36,10 @@ final class DriveManager {
             self.isLoading = false
             switch result {
             case .success(let d): self.drives = d; self.lastError = nil
-            case .failure(let e): self.lastError = e.localizedDescription
+            case .failure(let e): 
+                // Never offer a list whose safety could not be checked.
+                self.drives = []
+                self.lastError = e.localizedDescription
             }
         }
     }
@@ -45,14 +48,15 @@ final class DriveManager {
         let list = try DiskUtil.plist(["list", "-plist", "external", "physical"])
         let wholes = list["WholeDisks"] as? [String] ?? []
         let all = list["AllDisksAndPartitions"] as? [[String: Any]] ?? []
-        let protected = DiskUtil.protectedWholeDisks(alsoProtecting: protectedPaths)
+        let protected = try DiskUtil.protectedWholeDisks(alsoProtecting: protectedPaths)
         var drives: [Drive] = []
         for bsd in wholes {
             guard let info = try? DiskUtil.info(bsd) else { continue }
             let entry = all.first { $0["DeviceIdentifier"] as? String == bsd }
             var parts = entry?["Partitions"] as? [[String: Any]] ?? []
             if let entry, entry["VolumeName"] != nil { parts.append(entry) } // unpartitioned media
-            if let d = Drive.from(info: info, partitions: parts, protectedDisks: protected) {
+            if let d = Drive.from(info: info, partitions: parts, protectedDisks: protected,
+                                  registryID: DiskUtil.registryID(of: bsd)) {
                 drives.append(d)
             }
         }

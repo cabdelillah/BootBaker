@@ -18,7 +18,7 @@ struct RawBaker {
     func run() async throws {
         let bsd = drive.bsdName
         await r.start("check")
-        if let reason = DiskUtil.refusalReason(forErasing: bsd, sourcePaths: [image.url.path]) {
+        if let reason = DiskUtil.refusalReason(forErasing: bsd, expectedID: drive.registryID ?? 0, sourcePaths: [image.url.path]) {
             throw BakeError.failed("Refusing to write \(bsd): \(reason)")
         }
         guard drive.size >= image.fileSize else {
@@ -28,9 +28,9 @@ struct RawBaker {
         await r.start("write")
         if !verify { await r.skip("verify", note: "Turned off") }
         let phase = PhaseTracker()
-        try await helper.writeImage(image.url.path, toDisk: bsd, verify: verify, cancel: r.cancel) { [r] name, done, total in
+        try await helper.writeImage(image.url, toDisk: bsd, registryID: drive.registryID ?? 0, verify: verify, cancel: r.cancel) { [r] name, done, total in
             if phase.changed(to: name), name == "Verifying" {
-                Task { await r.start("verify") }
+                r.startLater("verify")
             }
             r.progress(done: done, total: total)
         }

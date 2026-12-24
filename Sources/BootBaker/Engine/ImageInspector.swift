@@ -3,8 +3,12 @@ import Foundation
 /// Mounts an image read-only and works out what it is.
 enum ImageInspector {
     static func inspect(_ url: URL, cancel: CancelToken? = nil) async throws -> SourceImage {
+        let url = url.resolvingSymlinksInPath()
         let path = url.path
         let attrs = try FileManager.default.attributesOfItem(atPath: path)
+        guard (try url.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true else {
+            throw BakeError.failed("\(url.lastPathComponent) is not an image file.")
+        }
         let size = (attrs[.size] as? NSNumber)?.int64Value ?? 0
         guard size > 0 else { throw BakeError.failed("The file is empty.") }
 
@@ -24,12 +28,17 @@ enum ImageInspector {
             return image
         }
         image.mountPoint = mount
+        if let details = await windowsDetails(mount: mount, cancel: cancel) { image.kind = .windows(details) }
+        return image
+    }
 
+    /// What Windows installer the folder `mount` holds, or nil if it is not one.
+    static func windowsDetails(mount: String, cancel: CancelToken? = nil) async -> SourceImage.WindowsDetails? {
         let fm = FileManager.default
         let sources = (mount as NSString).appendingPathComponent("sources")
-        let candidates = ["install.wim", "install.esd"]
+        let candidates = ["install.wim", "install.esd", "install.swm"]
         guard let installName = candidates.first(where: { fm.fileExists(atPath: (sources as NSString).appendingPathComponent($0)) }) else {
-            return image
+            return nil
         }
         let installPath = (sources as NSString).appendingPathComponent(installName)
         let installSize = ((try? fm.attributesOfItem(atPath: installPath)[.size]) as? NSNumber)?.int64Value ?? 0
@@ -54,18 +63,15 @@ enum ImageInspector {
 
         let efiDir = (mount as NSString).appendingPathComponent("efi/boot")
         let hasUEFI = ((try? fm.contentsOfDirectory(atPath: efiDir)) ?? []).contains { $0.lowercased().hasSuffix(".efi") }
-        let hasBIOS = fm.fileExists(atPath: (mount as NSString).appendingPathComponent("bootmgr"))
 
-        image.kind = .windows(.init(
+        return .init(
             installRelativePath: "sources/\(installName)",
             installSize: installSize,
             contentSize: total,
             largestOtherFile: largestOther,
             info: info,
             hasUEFIBoot: hasUEFI,
-            hasBIOSBoot: hasBIOS,
-            volumeName: (mount as NSString).lastPathComponent))
-        return image
+            volumeName: (mount as NSString).lastPathComponent)
     }
 
     static func readHeader(_ path: String) -> [UInt8] {

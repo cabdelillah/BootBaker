@@ -16,7 +16,10 @@ enum FileCopier {
     static func plan(root: URL, excluding: Set<String>) throws -> [Item] {
         let fm = FileManager.default
         let keys: [URLResourceKey] = [.isDirectoryKey, .fileSizeKey, .isSymbolicLinkKey]
-        guard let e = fm.enumerator(at: root, includingPropertiesForKeys: keys) else {
+        // Without a handler, unreadable folders would be skipped silently and leave an incomplete drive.
+        var failure: Error?
+        guard let e = fm.enumerator(at: root, includingPropertiesForKeys: keys, options: [],
+                                    errorHandler: { _, error in failure = error; return false }) else {
             throw BakeError.failed("Cannot read the image contents.")
         }
         let rootPath = root.standardizedFileURL.path
@@ -31,6 +34,7 @@ enum FileCopier {
             if v.isSymbolicLink == true { continue }
             items.append(Item(source: url, relativePath: rel, size: Int64(v.fileSize ?? 0), isDirectory: v.isDirectory == true))
         }
+        if let failure { throw failure }
         return items
     }
 

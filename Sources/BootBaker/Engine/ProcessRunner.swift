@@ -63,34 +63,32 @@ enum ProcessRunner {
         process.standardInput = FileHandle.nullDevice
 
         let collector = LineCollector(onLine: onLine)
-        pipe.fileHandleForReading.readabilityHandler = { handle in
-            let data = handle.availableData
-            if data.isEmpty {
-                handle.readabilityHandler = nil
-            } else {
-                collector.feed(data)
-            }
+        // Finished means both: the tool has exited and its output was read to the end.
+        // (Not `waitUntilExit`, which can miss the exit and hang when called from another thread.)
+        let finished = DispatchGroup()
+        finished.enter()
+        process.terminationHandler = { _ in finished.leave() }
+        do {
+            try process.run()
+        } catch {
+            process.terminationHandler = nil
+            finished.leave()
+            throw error
         }
-
+        cancel?.onCancel { if process.isRunning { process.terminate() } }
+        // One reader until end of file, so no output is lost or reordered when the tool exits.
+        DispatchQueue.global(qos: .userInitiated).async(group: finished) {
+            let handle = pipe.fileHandleForReading
+            while case let data = handle.availableData, !data.isEmpty { collector.feed(data) }
+        }
         return try await withCheckedThrowingContinuation { cont in
-            process.terminationHandler = { p in
-                pipe.fileHandleForReading.readabilityHandler = nil
-                // Drain anything left after the handler was removed.
-                let rest = pipe.fileHandleForReading.readDataToEndOfFile()
-                if !rest.isEmpty { collector.feed(rest) }
+            finished.notify(queue: .global(qos: .userInitiated)) {
                 collector.flush()
                 if cancel?.isCancelled == true {
                     cont.resume(throwing: BakeError.cancelled)
                 } else {
-                    cont.resume(returning: ProcessResult(status: p.terminationStatus, output: collector.text))
+                    cont.resume(returning: ProcessResult(status: process.terminationStatus, output: collector.text))
                 }
-            }
-            do {
-                try process.run()
-                cancel?.onCancel { if process.isRunning { process.terminate() } }
-            } catch {
-                pipe.fileHandleForReading.readabilityHandler = nil
-                cont.resume(throwing: error)
             }
         }
     }

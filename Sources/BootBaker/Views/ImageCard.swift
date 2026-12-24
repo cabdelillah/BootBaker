@@ -60,7 +60,6 @@ private struct ImageSummary: View {
                     Pill(text: source.sizeText)
                     if let w = source.windows {
                         if w.hasUEFIBoot { Pill(text: "UEFI") }
-                        if w.hasBIOSBoot { Pill(text: "BIOS") }
                         if w.needsSplit { Pill(text: "install image will be split") }
                     }
                 }

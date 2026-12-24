@@ -64,7 +64,11 @@ struct ChecksumView: View {
     private func choose() {
         let p = NSOpenPanel()
         p.allowsOtherFileTypes = true
-        if p.runModal() == .OK, let u = p.url { url = u; result = nil }
+        if p.runModal() == .OK, let u = p.url {
+            token?.cancel()
+            token = nil
+            url = u; result = nil; error = nil; progress = nil
+        }
     }
 
     private func calculate() {
@@ -77,11 +81,12 @@ struct ChecksumView: View {
         Task.detached(priority: .userInitiated) {
             do {
                 let r = try Checksum.compute(url.path, cancel: t) { f in
-                    Task { @MainActor in progress = f }
+                    Task { @MainActor in if token === t, progress != nil { progress = f } }
                 }
-                await MainActor.run { result = r; progress = nil }
+                await MainActor.run { if token === t { result = r; progress = nil } }
             } catch {
                 await MainActor.run {
+                    guard token === t else { return }
                     progress = nil
                     if !t.isCancelled { self.error = error.localizedDescription }
                 }

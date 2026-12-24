@@ -47,14 +47,14 @@ struct ConfirmEraseSheet: View {
                     .textFieldStyle(.roundedBorder)
                     .font(.body.monospaced())
                     .focused($focused)
-                    .onSubmit { if confirmed { model.startBake() } }
+                    .onSubmit { if confirmed { model.startBake(on: drive) } }
             }
 
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Erase and Bake", role: .destructive) { model.startBake() }
+                Button("Erase and Bake", role: .destructive) { model.startBake(on: drive) }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!confirmed)
             }

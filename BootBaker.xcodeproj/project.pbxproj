@@ -18,8 +18,10 @@
 		52A653AF667A0D8A5F40FABD /* BootBakerHelper in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 48E4E59429FEDD0073A4E3E9 /* BootBakerHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		533F2AB97A6D23F55F1875BA /* BakeJob.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4FE4090EAD0B2704FBD7DAA /* BakeJob.swift */; };
 		558DE253B9D36ED9D72F9A2C /* RawImageWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 081157BF5234F0B324DC1CA7 /* RawImageWriter.swift */; };
+		590ECEE0E7E520B229A242C7 /* RawCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47CE5446B246B25E72111561 /* RawCopy.swift */; };
 		5A5731631707A8C965719395 /* ConfirmEraseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914B145DE9612CC8265A0DA8 /* ConfirmEraseSheet.swift */; };
 		5AD3AF0A02C99EC5DB010350 /* JobView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6785C414BEE8574365A9FE9B /* JobView.swift */; };
+		5B7A3B90973F8A2ED4776544 /* RawCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47CE5446B246B25E72111561 /* RawCopy.swift */; };
 		690C95B3978791C273D164C9 /* com.abdelillah.BootBaker.Helper.plist in CopyFiles */ = {isa = PBXBuildFile; fileRef = 759B453A575344AAC1800723 /* com.abdelillah.BootBaker.Helper.plist */; };
 		710EC4479B8D9BC53491AAD5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8A9401BA47CECC06C6BA9F5 /* SettingsView.swift */; };
 		71E8AB19877B677C5FE54FA4 /* OptionsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F908BA48C283A2583EA670B /* OptionsCard.swift */; };
@@ -95,6 +97,7 @@
 		2E4D9EA395B0D84C40698F1D /* BootBaker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BootBaker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2F908BA48C283A2583EA670B /* OptionsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsCard.swift; sourceTree = "<group>"; };
 		42A2FB823D0861C9E4530E42 /* DriveCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DriveCard.swift; sourceTree = "<group>"; };
+		47CE5446B246B25E72111561 /* RawCopy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RawCopy.swift; sourceTree = "<group>"; };
 		48E4E59429FEDD0073A4E3E9 /* BootBakerHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = BootBakerHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		4A16798F788FC04AC8AC19E1 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		572AB0568AE33F5C14824801 /* UnattendBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnattendBuilder.swift; sourceTree = "<group>"; };
@@ -197,6 +200,7 @@
 			children = (
 				FF3BC0E24C9FA96B54994BB8 /* DiskUtil.swift */,
 				0DA9F8F614A59D686A695237 /* HelperProtocol.swift */,
+				47CE5446B246B25E72111561 /* RawCopy.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -418,6 +422,7 @@
 				7BE1A47A132F90902261DA95 /* HelperListenerDelegate.swift in Sources */,
 				3A5DF32BBDEB731D27AD8217 /* HelperProtocol.swift in Sources */,
 				75E23AF6247A4122D9CEBBF2 /* HelperService.swift in Sources */,
+				5B7A3B90973F8A2ED4776544 /* RawCopy.swift in Sources */,
 				558DE253B9D36ED9D72F9A2C /* RawImageWriter.swift in Sources */,
 				F733DEAD4E32B74C966BAF1E /* main.swift in Sources */,
 			);
@@ -456,6 +461,7 @@
 				71E8AB19877B677C5FE54FA4 /* OptionsCard.swift in Sources */,
 				7C4626D39482C0AFF0FAEF17 /* ProcessRunner.swift in Sources */,
 				CEA37FCFB3D66BC02889E323 /* RawBaker.swift in Sources */,
+				590ECEE0E7E520B229A242C7 /* RawCopy.swift in Sources */,
 				710EC4479B8D9BC53491AAD5 /* SettingsView.swift in Sources */,
 				033BE42B54781C1982D4DDAD /* SourceImage.swift in Sources */,
 				C0A1CB14F73B16B367373816 /* UnattendBuilder.swift in Sources */,
@@ -501,6 +507,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -565,6 +572,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";

@@ -25,10 +25,10 @@ struct ContentView: View {
             BottomBar()
         }
         .frame(minWidth: 560, minHeight: 600)
-        .sheet(isPresented: $model.showConfirm) {
-            if let drive = model.selectedDrive {
-                ConfirmEraseSheet(drive: drive)
-            }
+        .sheet(item: $model.driveToConfirm) { ConfirmEraseSheet(drive: $0) }
+        .onChange(of: model.drives.drives) { _, drives in
+            // The drive being confirmed was unplugged or replaced: what was typed no longer applies.
+            if let d = model.driveToConfirm, !drives.contains(where: { $0.id == d.id }) { model.driveToConfirm = nil }
         }
         .onDrop(of: [.fileURL], isTargeted: $dropTargeted) { providers in
             guard model.job?.isRunning != true, let p = providers.first else { return false }

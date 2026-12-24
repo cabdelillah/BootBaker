@@ -12,7 +12,7 @@ struct SetupTweaks: Equatable, Codable {
     var skipPrivacyQuestions = false
     /// Stop Windows from turning on BitLocker device encryption automatically.
     var disableDeviceEncryption = false
-    /// Use this Mac's region and keyboard (e.g. "fr-FR").
+    /// Set the region and keyboard from this Mac (e.g. "fr-FR").
     var regionFromMac = false
 
     var isEmpty: Bool {
@@ -49,7 +49,7 @@ enum UnattendBuilder {
         var peComponents: [String] = []
         for arch in architectures {
             var body = ""
-            if t.regionFromMac, let tag = languageTag(locale) {
+            if t.regionFromMac, let tag = windowsLocale(locale) {
                 peComponents.append(component("Microsoft-Windows-International-Core-WinPE", arch: arch, body: """
                     <InputLocale>\(tag)</InputLocale>
                     <UserLocale>\(tag)</UserLocale>
@@ -80,7 +80,7 @@ enum UnattendBuilder {
         // oobeSystem: first-boot questions and the local account.
         var oobeComponents: [String] = []
         for arch in architectures {
-            if t.regionFromMac, let tag = languageTag(locale) {
+            if t.regionFromMac, let tag = windowsLocale(locale) {
                 oobeComponents.append(component("Microsoft-Windows-International-Core", arch: arch, body: """
                     <InputLocale>\(tag)</InputLocale>
                     <UserLocale>\(tag)</UserLocale>
@@ -128,11 +128,32 @@ enum UnattendBuilder {
         """
     }
 
-    /// "en_US" -> "en-US"
-    static func languageTag(_ locale: Locale) -> String? {
-        guard let lang = locale.language.languageCode?.identifier else { return nil }
-        if let region = locale.region?.identifier { return "\(lang)-\(region)" }
-        return lang
+    /// Locales Windows ships, by language; the first region is the fallback. macOS allows any
+    /// language/region pair (e.g. en-DZ), but Setup can reject an answer file that names an unknown one.
+    private static let windowsRegions: [String: [String]] = [
+        "ar": ["SA", "AE", "BH", "DZ", "EG", "IQ", "JO", "KW", "LB", "LY", "MA", "OM", "QA", "SY", "TN", "YE"],
+        "bg": ["BG"], "ca": ["ES"], "cs": ["CZ"], "da": ["DK"], "de": ["DE", "AT", "CH", "LI", "LU"], "el": ["GR"],
+        "en": ["US", "AU", "CA", "GB", "IE", "IN", "NZ", "SG", "ZA"],
+        "es": ["ES", "AR", "BO", "CL", "CO", "CR", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "US", "UY", "VE"],
+        "et": ["EE"], "fi": ["FI"], "fr": ["FR", "BE", "CA", "CH", "LU", "MC"], "he": ["IL"], "hi": ["IN"], "hr": ["HR"],
+        "hu": ["HU"], "id": ["ID"], "it": ["IT", "CH"], "ja": ["JP"], "ko": ["KR"], "lt": ["LT"], "lv": ["LV"],
+        "nb": ["NO"], "nl": ["NL", "BE"], "pl": ["PL"], "pt": ["PT", "BR"], "ro": ["RO"], "ru": ["RU"], "sk": ["SK"],
+        "sl": ["SI"], "sv": ["SE", "FI"], "th": ["TH"], "tr": ["TR"], "uk": ["UA"], "vi": ["VN"],
+        "zh": ["CN", "HK", "MO", "SG", "TW"],
+    ]
+
+    /// The closest Windows locale: fr_CA -> fr-CA, en_DZ -> en-US, or nil for a language not listed.
+    static func windowsLocale(_ locale: Locale) -> String? {
+        guard let lang = locale.language.languageCode?.identifier, let regions = windowsRegions[lang] else { return nil }
+        let region = locale.region?.identifier ?? ""
+        return "\(lang)-\(regions.contains(region) ? region : regions[0])"
+    }
+
+    /// False when the tweaks come to nothing, e.g. only the region is on and Windows has no match for it.
+    static func hasSettings(_ t: SetupTweaks, locale: Locale = .current) -> Bool {
+        var others = t
+        others.regionFromMac = false
+        return !others.isEmpty || (t.regionFromMac && windowsLocale(locale) != nil)
     }
 
     private static func pass(_ name: String, _ components: [String]) -> String {

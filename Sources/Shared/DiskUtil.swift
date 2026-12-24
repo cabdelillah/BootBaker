@@ -1,4 +1,5 @@
 import Foundation
+import IOKit
 
 enum DiskUtilError: LocalizedError {
     case failed(String)
@@ -19,8 +20,12 @@ enum DiskUtil {
         p.standardOutput = out
         p.standardError = err
         try p.run()
+        // Drain both pipes at once: a full stderr would otherwise block diskutil while we wait on stdout.
+        var errData = Data()
+        let drained = DispatchGroup()
+        DispatchQueue.global().async(group: drained) { errData = err.fileHandleForReading.readDataToEndOfFile() }
         let data = out.fileHandleForReading.readDataToEndOfFile()
-        let errData = err.fileHandleForReading.readDataToEndOfFile()
+        drained.wait()
         p.waitUntilExit()
         guard p.terminationStatus == 0 else {
             let msg = String(data: errData, encoding: .utf8) ?? ""
@@ -37,22 +42,28 @@ enum DiskUtil {
     }
 
     /// The physical whole disks (e.g. "disk0") that hold the volume mounted at `mountPoint`.
-    static func physicalWholeDisks(backing mountPoint: String) -> Set<String> {
-        guard let info = try? info(mountPoint) else { return [] }
+    /// Throws rather than returning an incomplete answer, so callers can refuse when unsure.
+    static func physicalWholeDisks(backing mountPoint: String) throws -> Set<String> {
+        let volume = try info(mountPoint)
         var result = Set<String>()
-        if let parent = info["ParentWholeDisk"] as? String { result.insert(parent) }
-        if let stores = info["APFSPhysicalStores"] as? [[String: Any]] {
-            for store in stores {
-                guard let id = store["APFSPhysicalStore"] as? String else { continue }
-                if let sInfo = try? self.info(id), let parent = sInfo["ParentWholeDisk"] as? String {
-                    result.insert(parent)
-                } else {
-                    result.insert(wholeDiskName(of: id))
-                }
-            }
+        if let parent = volume["ParentWholeDisk"] as? String { result.insert(parent) }
+        for store in volume["APFSPhysicalStores"] as? [[String: Any]] ?? [] {
+            guard let id = store["APFSPhysicalStore"] as? String else { continue }
+            result.insert(try info(id)["ParentWholeDisk"] as? String ?? wholeDiskName(of: id))
         }
-        // Disk images mounted from a file: protect the disk holding the image file too.
+        guard !result.isEmpty else { throw DiskUtilError.failed("Could not tell which disk holds \(mountPoint).") }
         return result
+    }
+
+    /// Identifies one attachment of a disk. BSD names are reused: unplug disk4, plug in another
+    /// drive and it can become disk4 too, but it gets a new registry ID.
+    static func registryID(of bsdName: String) -> UInt64? {
+        guard let match = IOBSDNameMatching(kIOMainPortDefault, 0, bsdName) else { return nil }
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, match)
+        guard service != 0 else { return nil }
+        defer { IOObjectRelease(service) }
+        var id: UInt64 = 0
+        return IORegistryEntryGetRegistryEntryID(service, &id) == KERN_SUCCESS ? id : nil
     }
 
     /// "disk4s2" -> "disk4"
@@ -61,23 +72,29 @@ enum DiskUtil {
         return String(id[r])
     }
 
-    /// Mount point of the volume containing `path` (follows statfs).
-    static func mountPoint(containing path: String) -> String? {
-        var s = statfs()
-        guard statfs(path, &s) == 0 else { return nil }
+    /// Mount point of the local volume in `s`, or nil for one no disk here holds (e.g. a network share).
+    private static func localMountPoint(_ s: inout statfs) -> String? {
+        let size = Int(MAXPATHLEN)
+        // Not judged by a "/dev/" device name: volumes mounted through FSKit use URL-like names.
+        guard s.f_flags & UInt32(MNT_LOCAL) != 0 else { return nil }
         return withUnsafePointer(to: &s.f_mntonname) {
-            $0.withMemoryRebound(to: CChar.self, capacity: Int(MAXPATHLEN)) { String(cString: $0) }
+            $0.withMemoryRebound(to: CChar.self, capacity: size) { String(cString: $0) }
         }
     }
 
-    /// Whole disks that must never be erased: the startup disk and every disk holding one of `paths`.
-    static func protectedWholeDisks(alsoProtecting paths: [String] = []) -> Set<String> {
-        var result = physicalWholeDisks(backing: "/")
-        result.formUnion(physicalWholeDisks(backing: "/System/Volumes/Data"))
+    /// Whole disks that must never be erased: the startup disk and every disk holding a source.
+    static func protectedWholeDisks(alsoProtecting paths: [String] = [], descriptor: Int32? = nil) throws -> Set<String> {
+        var result = try physicalWholeDisks(backing: "/")
+        result.formUnion(try physicalWholeDisks(backing: "/System/Volumes/Data"))
         for path in paths {
-            if let mp = mountPoint(containing: path) {
-                result.formUnion(physicalWholeDisks(backing: mp))
-            }
+            var s = statfs()
+            guard statfs(path, &s) == 0 else { throw DiskUtilError.failed("Could not find the disk holding \(path).") }
+            if let mp = localMountPoint(&s) { result.formUnion(try physicalWholeDisks(backing: mp)) }
+        }
+        if let descriptor {
+            var s = statfs()
+            guard fstatfs(descriptor, &s) == 0 else { throw DiskUtilError.failed("Could not find the disk holding the image.") }
+            if let mp = localMountPoint(&s) { result.formUnion(try physicalWholeDisks(backing: mp)) }
         }
         return result
     }
@@ -87,14 +104,23 @@ enum DiskUtil {
     }
 
     /// Checks shared by app and helper before anything destructive. Returns a reason to refuse, or nil.
-    static func refusalReason(forErasing bsdName: String, sourcePaths: [String]) -> String? {
+    /// Anything that cannot be determined counts as a reason to refuse.
+    static func refusalReason(forErasing bsdName: String, expectedID: UInt64? = nil,
+                              sourcePaths: [String] = [], sourceDescriptor: Int32? = nil) -> String? {
         guard isWholeDiskName(bsdName) else { return "\(bsdName) is not a whole disk." }
         guard let info = try? info(bsdName) else { return "Could not read details for \(bsdName)." }
         if info["Internal"] as? Bool ?? true { return "\(bsdName) is an internal disk." }
         if info["WholeDisk"] as? Bool != true { return "\(bsdName) is not a whole disk." }
         if (info["VirtualOrPhysical"] as? String) == "Virtual" { return "\(bsdName) is a virtual disk." }
-        if protectedWholeDisks(alsoProtecting: sourcePaths).contains(bsdName) {
-            return "\(bsdName) holds the startup volume or the source image."
+        if let expectedID, registryID(of: bsdName) != expectedID {
+            return "\(bsdName) is no longer the drive you confirmed. Select it again."
+        }
+        do {
+            if try protectedWholeDisks(alsoProtecting: sourcePaths, descriptor: sourceDescriptor).contains(bsdName) {
+                return "\(bsdName) holds the startup volume or the source image."
+            }
+        } catch {
+            return "Could not work out which disks are in use (\(error.localizedDescription))"
         }
         return nil
     }

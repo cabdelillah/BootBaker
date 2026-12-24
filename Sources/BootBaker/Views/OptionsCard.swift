@@ -38,7 +38,7 @@ private struct WindowsOptionsView: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .frame(width: 180)
-                    Text(options.scheme.subtitle + ". Formatted as FAT32.").font(.caption).foregroundStyle(.secondary)
+                    Text(options.scheme.subtitle + ". Starts on UEFI PCs; legacy BIOS is not supported.").font(.caption).foregroundStyle(.secondary)
                 }
             }
             GridRow {
@@ -112,7 +112,14 @@ private struct TweaksView: View {
             }
             Toggle("Skip the privacy questions (choose the most private answers)", isOn: $tweaks.skipPrivacyQuestions)
             Toggle("Don't turn on BitLocker device encryption automatically", isOn: $tweaks.disableDeviceEncryption)
-            Toggle("Use this Mac's region and keyboard", isOn: $tweaks.regionFromMac)
+            Toggle(isOn: $tweaks.regionFromMac) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Use this Mac's region")
+                    Text(UnattendBuilder.windowsLocale(.current).map { "Sets the Windows region and keyboard to \($0)." }
+                         ?? "Windows has no match for this Mac's region; Setup will ask.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
             Text("Tweaks are applied by an autounattend.xml file on the drive.")
                 .font(.caption).foregroundStyle(.tertiary)
         }

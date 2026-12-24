@@ -5,7 +5,7 @@ enum PartitionScheme: String, CaseIterable, Identifiable, Codable {
     var id: String { rawValue }
     var diskutilName: String { self == .mbr ? "MBR" : "GPT" }
     var title: String { self == .mbr ? "MBR" : "GPT" }
-    var subtitle: String { self == .mbr ? "UEFI and legacy BIOS" : "UEFI only" }
+    var subtitle: String { self == .mbr ? "Works with most PCs" : "For PCs that only accept GPT drives" }
 }
 
 enum VerifyLevel: String, CaseIterable, Identifiable, Codable {
@@ -55,15 +55,33 @@ struct WindowsBaker {
 
         // 1. Safety checks, repeated right before erasing.
         await r.start("check")
-        if let reason = DiskUtil.refusalReason(forErasing: bsd, sourcePaths: [image.url.path]) {
-            throw BakeError.failed("Refusing to erase \(bsd): \(reason)")
+        // Everything that can fail without touching the drive is tried before the erase.
+        let wimlib = try Wimlib.require()
+        try await ProcessRunner.check(wimlib, ["--version"], cancel: cancel)
+        var excluded: Set<String> = win.needsSplit ? [win.installRelativePath.lowercased()] : []
+        if writesTweaks { excluded.insert("autounattend.xml") }
+        let isoFiles: [FileCopier.Item]
+        do {
+            isoFiles = try FileCopier.plan(root: URL(fileURLWithPath: isoMount), excluding: [])
+        } catch {
+            throw BakeError.failed("Could not read the image. If you ejected it in Finder, choose it again. (\(error.localizedDescription))")
         }
-        let needed = win.contentSize + 64 * 1024 * 1024
+        guard isoFiles.contains(where: { $0.relativePath.lowercased() == win.installRelativePath.lowercased() }) else {
+            throw BakeError.failed("The image is no longer mounted. Choose it again.")
+        }
+        let items = isoFiles.filter { !excluded.contains($0.relativePath.lowercased()) }
+        if win.needsConversion { try Self.checkTemporarySpace(forConverting: win.installSize) }
+        let needed = win.requiredDriveSize
         guard drive.size >= needed else {
             throw BakeError.failed("The drive is too small: it needs about \(BakeJob.bytes(needed)).")
         }
         if win.largestOtherFile > FAT32.maxFileSize {
             throw BakeError.failed("This image has a file other than the install image over 4 GB, which FAT32 cannot hold.")
+        }
+        // Last check before the erase, so as little as possible can change in between.
+        if let reason = DiskUtil.refusalReason(forErasing: bsd, expectedID: drive.registryID ?? 0,
+                                               sourcePaths: [image.url.path]) {
+            throw BakeError.failed("Refusing to erase \(bsd): \(reason)")
         }
         r.log("Target /dev/\(bsd) (\(drive.displayName), \(drive.sizeText)); scheme \(options.scheme.diskutilName); label \(label)")
 
@@ -87,8 +105,6 @@ struct WindowsBaker {
         // 3. Copy.
         try cancel.check()
         await r.start("copy")
-        let excluded: Set<String> = win.needsSplit ? [win.installRelativePath.lowercased()] : []
-        let items = try FileCopier.plan(root: URL(fileURLWithPath: isoMount), excluding: excluded)
         let total = items.reduce(Int64(0)) { $0 + ($1.isDirectory ? 0 : $1.size) }
         r.log("Copying \(items.filter { !$0.isDirectory }.count) files, \(BakeJob.bytes(total))")
         try await Task.detached(priority: .userInitiated) { [r] in
@@ -109,7 +125,7 @@ struct WindowsBaker {
 
         // 5. Setup tweaks.
         try cancel.check()
-        if options.tweaks.isEmpty {
+        if !writesTweaks {
             await r.skip("tweaks", note: "None selected")
         } else {
             await r.start("tweaks")
@@ -129,7 +145,21 @@ struct WindowsBaker {
         try await Self.eject(bsd: bsd, mountPoint: dest.path, reporter: r)
     }
 
-    private func split(win: SourceImage.WindowsDetails, isoMount: String, dest: URL) async throws {
+    private var writesTweaks: Bool { UnattendBuilder.hasSettings(options.tweaks) }
+
+    /// Rough size of an install.esd once converted to a regular WIM: solid LZMS packs about a third tighter.
+    static func convertedSize(ofESD size: Int64) -> Int64 { size + size * 6 / 10 }
+
+    private static func checkTemporarySpace(forConverting esdSize: Int64) throws {
+        let needed = convertedSize(ofESD: esdSize)
+        let values = try FileManager.default.temporaryDirectory
+            .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        if let free = values.volumeAvailableCapacityForImportantUsage, free < needed {
+            throw BakeError.failed("Converting this image needs about \(BakeJob.bytes(needed)) of free space on your Mac; \(BakeJob.bytes(free)) is available.")
+        }
+    }
+
+    func split(win: SourceImage.WindowsDetails, isoMount: String, dest: URL) async throws {
         let wim = try Wimlib.require()
         let cancel = r.cancel
         var source = (isoMount as NSString).appendingPathComponent(win.installRelativePath)
@@ -137,7 +167,7 @@ struct WindowsBaker {
         defer { if let tempDir { try? FileManager.default.removeItem(at: tempDir) } }
 
         // Solid-compressed ESD files cannot be split usefully; convert to a regular WIM first.
-        if win.installRelativePath.lowercased().hasSuffix(".esd") {
+        if win.needsConversion {
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent("BootBaker-\(UUID().uuidString)")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             tempDir = dir
@@ -152,6 +182,10 @@ struct WindowsBaker {
         let target = sourcesDir.appendingPathComponent("install.swm").path
         let sourceSize = ((try? FileManager.default.attributesOfItem(atPath: source)[.size]) as? NSNumber)?.int64Value
             ?? win.installSize
+        let free = (try? FileManager.default.attributesOfFileSystem(forPath: dest.path)[.systemFreeSize] as? NSNumber)?.int64Value
+        if let free, free < sourceSize {
+            throw BakeError.failed("The drive is too small: the install image needs \(BakeJob.bytes(sourceSize)) and \(BakeJob.bytes(free)) is left.")
+        }
 
         // wimlib buffers its progress output when writing to a pipe, so it arrives late and in bursts.
         // Measure the .swm parts on the drive instead: live bytes, speed and time left.
@@ -174,7 +208,7 @@ struct WindowsBaker {
         r.note("split", "\(parts.count) parts")
     }
 
-    private func verify(items: [FileCopier.Item], win: SourceImage.WindowsDetails, dest: URL,
+    func verify(items: [FileCopier.Item], win: SourceImage.WindowsDetails, dest: URL,
                         volume: MountedVolume) async throws {
         let cancel = r.cancel
         let fm = FileManager.default
@@ -219,8 +253,17 @@ struct WindowsBaker {
 
         // Thorough: remount so reads come from the drive, not the page cache.
         r.detail("Remounting the drive to bypass the cache")
-        _ = try? await ProcessRunner.run(DiskUtil.path, ["unmount", volume.deviceIdentifier], cancel: cancel)
-        _ = try await ProcessRunner.check(DiskUtil.path, ["mount", volume.deviceIdentifier], cancel: cancel)
+        do {
+            let polite = try await ProcessRunner.run(DiskUtil.path, ["unmount", volume.deviceIdentifier], cancel: cancel)
+            if polite.status != 0 {
+                try await ProcessRunner.check(DiskUtil.path, ["unmount", "force", volume.deviceIdentifier], cancel: cancel)
+            }
+        } catch BakeError.failed(let message) {
+            throw BakeError.failed("Could not remount the drive to verify it. (\(message))")
+        }
+        // The new mount point can differ, e.g. when another volume has the same name.
+        let remounted = try await Self.mountedDataVolume(bsd: drive.bsdName, cancel: cancel)
+        let dest = URL(fileURLWithPath: remounted.mountPoint)
 
         let total = files.reduce(Int64(0)) { $0 + $1.size } * 2
         try await Task.detached(priority: .userInitiated) { [r] in
@@ -240,7 +283,7 @@ struct WindowsBaker {
 
         if win.needsSplit {
             r.detail("Checking every resource in the split install image")
-            try await ProcessRunner.check(wim, ["verify", swm, "--ref=\(dest.path)/sources/install*.swm"], cancel: cancel) { [r] line in
+            try await ProcessRunner.check(wim, ["verify", "\(dest.path)/sources/install.swm", "--ref=\(dest.path)/sources/install*.swm"], cancel: cancel) { [r] line in
                 if let f = Wimlib.parseProgress(line) { r.progress(fraction: f) }
             }
             r.log("wimlib verify passed")
@@ -269,7 +312,7 @@ struct WindowsBaker {
                     if let mp = data["MountPoint"] as? String, !mp.isEmpty {
                         return MountedVolume(deviceIdentifier: id, mountPoint: mp)
                     }
-                    if attempt % 5 == 4 { _ = try? await ProcessRunner.run(DiskUtil.path, ["mount", id]) }
+                    if attempt % 5 == 1 { _ = try? await ProcessRunner.run(DiskUtil.path, ["mount", id]) }
                 }
             }
             try await Task.sleep(nanoseconds: 500_000_000)

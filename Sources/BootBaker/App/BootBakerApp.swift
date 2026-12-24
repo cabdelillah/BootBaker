@@ -69,8 +69,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.addButton(withTitle: "Cancel and Quit")
         alert.alertStyle = .warning
         if alert.runModal() == .alertFirstButtonReturn { return .terminateCancel }
-        AppModel.shared.cancelBake()
-        return .terminateNow
+        // It may have finished while the question was open.
+        guard AppModel.shared.job?.isRunning == true else { return .terminateNow }
+        // Wait for the tools to stop and temporary files to go before quitting.
+        AppModel.shared.cancelBake { sender.reply(toApplicationShouldTerminate: true) }
+        return .terminateLater
     }
 
     @MainActor

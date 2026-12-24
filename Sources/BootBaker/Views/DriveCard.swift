@@ -16,8 +16,9 @@ struct DriveCard: View {
             if drives.isEmpty {
                 VStack(spacing: 6) {
                     Image(systemName: "externaldrive.badge.plus").font(.system(size: 26)).foregroundStyle(.secondary)
-                    Text("Plug in a USB drive or SD card").foregroundStyle(.secondary)
-                    Text("Only external drives are shown. Internal disks are never listed.")
+                    Text("Plug in a USB drive").foregroundStyle(.secondary)
+                    Text("Only external drives are shown. A card in a built-in SD slot may count as internal; use a USB reader for it.")
+                        .multilineTextAlignment(.center)
                         .font(.caption).foregroundStyle(.tertiary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 90)

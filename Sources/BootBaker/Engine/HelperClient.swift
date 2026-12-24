@@ -56,7 +56,7 @@ final class HelperClient {
     func openApprovalSettings() { SMAppService.openSystemSettingsLoginItems() }
 
     /// Writes an image raw to a disk through the helper. Re-registers the helper if it is out of date.
-    nonisolated func writeImage(_ path: String, toDisk bsd: String, verify: Bool, cancel: CancelToken,
+    nonisolated func writeImage(_ url: URL, toDisk bsd: String, registryID: UInt64, verify: Bool, cancel: CancelToken,
                                 progress: @escaping @Sendable (String, Int64, Int64) -> Void) async throws {
         var version = try await connectAndGetVersion()
         if version != HelperConstants.protocolVersion {
@@ -71,6 +71,8 @@ final class HelperClient {
             }
         }
 
+        let source = try FileHandle(forReadingFrom: url)
+        defer { try? source.close() }
         let connection = makeConnection(progress: progress)
         defer { connection.invalidate() }
         cancel.onCancel {
@@ -81,7 +83,7 @@ final class HelperClient {
             let proxy = connection.remoteObjectProxyWithErrorHandler { error in
                 once.resume(.failure(BakeError.failed("Lost contact with the helper: \(error.localizedDescription)")))
             } as! BootBakerHelperProtocol
-            proxy.writeImage(path, toDisk: bsd, verify: verify) { msg in
+            proxy.writeImage(source, toDisk: bsd, registryID: registryID, verify: verify) { msg in
                 once.resume(.success(msg))
             }
         }

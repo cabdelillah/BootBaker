@@ -25,10 +25,12 @@ final class AppModel {
     var windowsOptions = WindowsOptions() { didSet { saveDefaults() } }
     var rawVerify = true { didSet { UserDefaults.standard.set(rawVerify, forKey: "rawVerify") } }
     private(set) var job: BakeJob?
-    var showConfirm = false
+    /// The drive shown in the erase confirmation sheet, if it is open.
+    var driveToConfirm: Drive?
 
     @ObservationIgnored private var inspectTask: Task<Void, Never>?
     @ObservationIgnored private var activity: NSObjectProtocol?
+    @ObservationIgnored private var whenJobEnds: (() -> Void)?
 
     private init() {
         loadDefaults()
@@ -78,6 +80,7 @@ final class AppModel {
                     source?.mountPoint = nil
                 }
             } catch {
+                guard !Task.isCancelled else { return }
                 inspectError = error.localizedDescription
             }
             inspecting = false
@@ -109,8 +112,8 @@ final class AppModel {
         switch mode {
         case .windows:
             guard let w = source.windows else { return "This image is not a Windows installer." }
-            if drive.size < w.contentSize { return "\(drive.displayName) is too small for this image." }
-            if !w.hasUEFIBoot && windowsOptions.scheme == .gpt { return "This image has no UEFI boot files; use MBR." }
+            if drive.size < w.requiredDriveSize { return "\(drive.displayName) is too small for this image." }
+            if !w.hasUEFIBoot { return "This image has no UEFI boot files, so the drive would not start a PC." }
             if let e = SetupTweaks.validateAccountName(windowsOptions.tweaks.localAccountName) { return "Account name: \(e)" }
             if FAT32.sanitizeLabel(windowsOptions.label).isEmpty { return "Enter a volume label." }
         case .raw:
@@ -128,9 +131,6 @@ final class AppModel {
         if let s = source, case .unknown = s.kind, mode == .raw {
             w.append("This image does not look bootable when written raw. It may not start a computer.")
         }
-        if let win = source?.windows, !win.hasBIOSBoot, windowsOptions.scheme == .mbr {
-            w.append("This image has no legacy BIOS boot files; it will boot on UEFI only.")
-        }
         return w
     }
 
@@ -138,12 +138,13 @@ final class AppModel {
 
     func requestBake() {
         guard blockingReason == nil else { return }
-        showConfirm = true
+        driveToConfirm = selectedDrive
     }
 
-    func startBake() {
-        guard blockingReason == nil, let source, let drive = selectedDrive else { return }
-        showConfirm = false
+    /// Starts on exactly the drive the user confirmed, never on whatever is selected by now.
+    func startBake(on drive: Drive) {
+        driveToConfirm = nil
+        guard blockingReason == nil, let source, selectedDrive?.id == drive.id else { return }
         let steps = mode == .windows ? WindowsBaker.steps : RawBaker.steps
         let job = BakeJob(driveName: "\(drive.displayName) (\(drive.bsdName))", imageName: source.name, steps: steps)
         self.job = job
@@ -185,7 +186,21 @@ final class AppModel {
         drives.refresh()
     }
 
+    /// Cancels the running job and calls `done` once it has stopped its tools and cleaned up.
+    func cancelBake(then done: @escaping () -> Void) {
+        guard job?.isRunning == true else { done(); return }
+        whenJobEnds = done
+        cancelBake()
+        // A drive that hangs must not keep the app open forever.
+        Task {
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            whenJobEnds?()
+            whenJobEnds = nil
+        }
+    }
+
     private func finishBake(_ job: BakeJob) {
+        defer { whenJobEnds?(); whenJobEnds = nil }
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
         activity = nil
         drives.paused = false

@@ -17,13 +17,20 @@ struct SourceImage: Equatable {
         var largestOtherFile: Int64       // largest file besides the install image
         var info: Wimlib.ImageInfo
         var hasUEFIBoot: Bool
-        var hasBIOSBoot: Bool
         var volumeName: String
 
         var productName: String {
             info.isWindows11 ? "Windows 11" : ((info.build ?? 0) >= 10240 ? "Windows 10" : "Windows")
         }
-        var needsSplit: Bool { installSize >= FAT32.maxFileSize }
+        /// A 4 GiB file is already one byte too big for FAT32.
+        var needsSplit: Bool { installSize > FAT32.maxFileSize }
+        /// Solid-compressed ESD files cannot be split, so they become a regular WIM first.
+        var needsConversion: Bool { needsSplit && installRelativePath.lowercased().hasSuffix(".esd") }
+        /// Everything on the ISO plus file system overhead, with the install image at its final size.
+        var requiredDriveSize: Int64 {
+            let growth = needsConversion ? WindowsBaker.convertedSize(ofESD: installSize) - installSize : 0
+            return contentSize + growth + 64 * 1024 * 1024
+        }
         var archLabel: String {
             switch info.architecture?.lowercased() {
             case "x86_64", "amd64", "x64": return "x64"

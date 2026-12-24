@@ -155,34 +155,46 @@ final class JobReporter: @unchecked Sendable {
         cancel = job.cancelToken
     }
 
-    func log(_ line: String) {
-        Task { @MainActor [weak job] in job?.append(line) }
+    /// Everything goes through the main queue in call order, so late progress from one step
+    /// can never land in the next.
+    private func post(_ update: @escaping @MainActor (BakeJob) -> Void) {
+        DispatchQueue.main.async { [weak job] in
+            MainActor.assumeIsolated { if let job { update(job) } }
+        }
     }
+
+    private func postAndWait(_ update: @escaping @MainActor (BakeJob) -> Void) async {
+        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            post(update)
+            DispatchQueue.main.async { cont.resume() }
+        }
+    }
+
+    func log(_ line: String) { post { $0.append(line) } }
 
     func start(_ id: String, detail: String = "") async {
-        await MainActor.run { job?.start(id, detail: detail) }
+        await postAndWait { $0.start(id, detail: detail) }
     }
+
+    /// `start` for synchronous callbacks.
+    func startLater(_ id: String) { post { $0.start(id) } }
 
     func skip(_ id: String, note: String? = nil) async {
-        await MainActor.run { job?.skip(id, note: note) }
+        await postAndWait { $0.skip(id, note: note) }
     }
 
-    func note(_ id: String, _ text: String) {
-        Task { @MainActor [weak job] in job?.note(id, text) }
-    }
+    func note(_ id: String, _ text: String) { post { $0.note(id, text) } }
 
-    func detail(_ s: String) {
-        Task { @MainActor [weak job] in job?.setDetail(s) }
-    }
+    func detail(_ s: String) { post { $0.setDetail(s) } }
 
     func progress(done: Int64, total: Int64, force: Bool = false) {
         guard shouldSend(force: force || done >= total) else { return }
-        Task { @MainActor [weak job] in job?.progress(done: done, total: total) }
+        post { $0.progress(done: done, total: total) }
     }
 
     func progress(fraction: Double) {
         guard shouldSend(force: fraction >= 1) else { return }
-        Task { @MainActor [weak job] in job?.progress(fraction: fraction) }
+        post { $0.progress(fraction: fraction) }
     }
 
     private func shouldSend(force: Bool) -> Bool {
